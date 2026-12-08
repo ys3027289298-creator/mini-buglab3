@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动态数组重做 · 验收面板</title>
+<style>
+  :root {
+    --bg: #0f1420; --card: #181f2e; --line: #28324a;
+    --fg: #e6ebf5; --muted: #8b97ad; --ok: #37d399; --accent: #5b9dff;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg);
+         font:15px/1.6 -apple-system,"Segoe UI",Roboto,"PingFang SC",sans-serif; }
+  header { padding:24px 28px 16px; border-bottom:1px solid var(--line); }
+  h1 { font-size:20px; margin:0 0 4px; }
+  .sub { color:var(--muted); font-size:13px; }
+  main { padding:24px 28px; max-width:1080px; margin:0 auto; display:grid;
+         grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; }
+  .card { background:var(--card); border:1px solid var(--line);
+          border-radius:12px; padding:18px; }
+  .card.wide { grid-column:1/-1; }
+  .label { color:var(--muted); font-size:12px; letter-spacing:.04em;
+           text-transform:uppercase; }
+  .value { font-size:30px; font-weight:650; margin-top:6px; }
+  .value small { font-size:14px; color:var(--muted); font-weight:400; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th,td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:500; }
+  td.num,th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .badge { display:inline-block; padding:2px 9px; border-radius:999px;
+           font-size:12px; font-weight:600; }
+  .badge.ok { background:rgba(55,211,153,.15); color:var(--ok); }
+  .badge.fail { background:rgba(255,99,99,.18); color:#ff8080; }
+  pre { background:#0b0f18; border:1px solid var(--line); border-radius:8px;
+        padding:14px; overflow:auto; font-size:12.5px; color:#c8d3e6;
+        max-height:260px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:760px){ .grid2{grid-template-columns:1fr;} }
+  .err { color:#ff8080; }
+</style>
+</head>
+<body>
+<header>
+  <h1>动态数组（realloc 扩容）重做 · 验收面板</h1>
+  <div class="sub">扩容只认返回的新指针 · 失败路径先保旧指针 · 数据来自 SQLite 扩容表与四份验收结果</div>
+</header>
+<main>
+  <section class="card">
+    <div class="label">数组长度（接口 /api/array）</div>
+    <div class="value" id="len">—</div>
+  </section>
+  <section class="card">
+    <div class="label">当前容量</div>
+    <div class="value" id="cap">—</div>
+  </section>
+  <section class="card">
+    <div class="label">扩容次数</div>
+    <div class="value" id="grows">—</div>
+  </section>
+  <section class="card">
+    <div class="label">log₂(容量) 上界</div>
+    <div class="value" id="logcap">—</div>
+  </section>
+
+  <section class="card wide">
+    <div class="label">扩容表（每次 realloc 搬家一行，来自数据库 vec_growth）</div>
+    <table>
+      <thead><tr>
+        <th class="num">第几次扩容</th><th class="num">搬家前容量</th>
+        <th class="num">搬家后容量</th><th class="num">搬家时元素数</th>
+        <th>时间</th>
+      </tr></thead>
+      <tbody id="growth"><tr><td colspan="5" class="sub">加载中…</td></tr></tbody>
+    </table>
+  </section>
+
+  <section class="card wide">
+    <div class="label">四份验收结果（分开记录）</div>
+    <div id="status" style="margin:10px 0"></div>
+    <div class="grid2" id="results"></div>
+  </section>
+</main>
+
+<script>
+const fmt = n => (n === null || n === undefined) ? "—"
+  : Number(n).toLocaleString("en-US");
+
+async function getJSON(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(url + " -> " + r.status);
+  return r.json();
+}
+
+function badge(ok, text) {
+  return `<span class="badge ${ok ? "ok" : "fail"}">${text}</span>`;
+}
+
+(async () => {
+  try {
+    const arr = await getJSON("/api/array");
+    document.getElementById("len").innerHTML =
+      fmt(arr.array_len) + ` <small>个元素</small>`;
+    document.getElementById("cap").textContent = fmt(arr.array_cap);
+    document.getElementById("grows").innerHTML =
+      fmt(arr.grow_count) + ` <small>次</small>`;
+    document.getElementById("logcap").textContent =
+      Math.round(Math.log2(arr.array_cap));
+
+    const growth = await getJSON("/api/growth");
+    document.getElementById("growth").innerHTML = growth.map(g => `
+      <tr>
+        <td class="num">${g.grow_seq}</td>
+        <td class="num">${fmt(g.old_cap)}</td>
+        <td class="num">${fmt(g.new_cap)}</td>
+        <td class="num">${fmt(g.elements_at_move)}</td>
+        <td>${g.created_at}</td>
+      </tr>`).join("");
+
+    const results = await getJSON("/api/results");
+    const titles = {
+      readback: "① 逐元素读值比对（30 万）",
+      allocfail: "② 分配失败丢数据检查",
+      cache: "③ 三处缓存点改造清单",
+      perf: "④ 扩容次数计数 + P99",
+      stress: "⑤ 多轮翻倍压测"
+    };
+    const status = [];
+    document.getElementById("results").innerHTML =
+      Object.entries(titles).map(([k, t]) => {
+        const text = results[k];
+        const ok = text && text.startsWith("PASS");
+        if (text !== null && text !== undefined)
+          status.push(badge(ok, t.replace(/^[①②③④⑤]\s*/, "")));
+        return `<div><div style="margin:8px 0 6px">${t} ${
+          text === null ? "" : badge(ok, ok ? "PASS" : "CHECK")}</div>
+          <pre>${text === null ? "（无结果）" : text
+            .replace(/&/g,"&amp;").replace(/</g,"&lt;")}</pre></div>`;
+      }).join("");
+    document.getElementById("status").innerHTML = status.join(" ");
+  } catch (e) {
+    document.body.insertAdjacentHTML("beforeend",
+      `<p class="err">加载失败：${e.message}</p>`);
+  }
+})();
+</script>
+</body>
+</html>

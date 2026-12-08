@@ -13,7 +13,11 @@ LDFLAGS := $(SAN)
 
 SRCS := $(wildcard src/*.c)
 OBJS := $(SRCS:src/%.c=build/$(MODE)/%.o)
-TESTS := $(patsubst tests/test_%.c,build/$(MODE)/test_%,$(wildcard tests/test_*.c))
+# 动态数组四件套（test_vec_*）需要故障注入/缓存跟踪专用编译选项，
+# 由 vec.mk 单独构建，不进这个全量实验目标。
+ALL_TEST_SRC := $(wildcard tests/test_*.c)
+TEST_SRC := $(filter-out tests/test_vec_%.c,$(ALL_TEST_SRC))
+TESTS := $(patsubst tests/test_%.c,build/$(MODE)/test_%,$(TEST_SRC))
 
 all: $(TESTS)
 
