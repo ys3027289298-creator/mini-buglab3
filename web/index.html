@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sprintf2 记录格式化日志 · 每次长度</title>
+<style>
+  :root {
+    --bg: #f4f6fa; --card: #ffffff; --ink: #1c2433; --muted: #667085;
+    --line: #e4e8f0; --brand: #2456d6; --brand-ink: #1740a8;
+    --ok: #0a7d4c; --ok-bg: #e6f6ee; --warn: #b25e09; --warn-bg: #fdf1e2;
+    --err: #c0362c; --err-bg: #fdecea; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+        font: 14px/1.5 -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  header { background: linear-gradient(120deg, #16306e, #2456d6); color: #fff; padding: 22px 28px; }
+  header h1 { margin: 0 0 4px; font-size: 20px; letter-spacing: .5px; }
+  header p { margin: 0; color: #cdd9f7; font-size: 13px; }
+  .wrap { max-width: 1180px; margin: 20px auto; padding: 0 20px 48px; }
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+  .card .k { color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+  .card .v { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .card .v small { font-size: 13px; font-weight: 500; color: var(--muted); }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-bottom: 18px; }
+  .panel h2 { margin: 0 0 12px; font-size: 15px; }
+  form.grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; align-items: end; }
+  label.f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+  input, select { height: 36px; border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; font-size: 13px; color: var(--ink); background: #fff; width: 100%; }
+  input:focus, select:focus { outline: 2px solid #b9ccfb; border-color: var(--brand); }
+  button { height: 36px; border: 0; border-radius: 8px; padding: 0 16px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  button.primary { background: var(--brand); color: #fff; grid-column: span 1; }
+  button.primary:hover { background: var(--brand-ink); }
+  button.ghost { background: #eef2fb; color: var(--brand-ink); }
+  button.ghost:hover { background: #e0e8fa; }
+  .quick { grid-column: span 6; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .quick span { font-size: 12px; color: var(--muted); }
+  .quick button { height: 28px; font-size: 12px; padding: 0 10px; }
+  .banner { display: none; margin-top: 12px; border-radius: 8px; padding: 10px 12px; font-size: 13px; white-space: pre-wrap; word-break: break-all; }
+  .banner.ok { display: block; background: var(--ok-bg); color: var(--ok); border: 1px solid #bfe6d2; }
+  .banner.err { display: block; background: var(--err-bg); color: var(--err); border: 1px solid #f3c6c1; }
+  .tablehead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .tablehead .hint { color: var(--muted); font-size: 12px; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #12b76a; margin-right: 6px; }
+  .dot.off { background: #d0d5dd; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; position: sticky; top: 0; background: var(--card); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.len { font-weight: 700; color: var(--brand-ink); font-size: 14px; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+  .tag.site { background: #eef2fb; color: var(--brand-ink); font-family: var(--mono); }
+  .tag.trunc { background: var(--warn-bg); color: var(--warn); }
+  .tag.full { background: var(--ok-bg); color: var(--ok); }
+  .line { font-family: var(--mono); font-size: 12px; max-width: 380px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tablewrap { max-height: 560px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+  footer { color: var(--muted); font-size: 12px; margin-top: 16px; line-height: 1.8; }
+  code { font-family: var(--mono); background: #eef1f7; padding: 1px 5px; border-radius: 4px; }
+  @media (max-width: 900px) { .cards { grid-template-columns: repeat(2,1fr); } form.grid { grid-template-columns: repeat(2,1fr); } .quick { grid-column: span 2; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>sprintf2 记录格式化日志</h1>
+  <p>容量受限单遍格式化 · 返回实际写入字节数 · 每次调用的长度落 <code>format_log</code> 表并经接口展示</p>
+</header>
+<div class="wrap">
+  <section class="cards">
+    <div class="card"><div class="k">日志总调用数</div><div class="v" id="st-total">–</div></div>
+    <div class="card"><div class="k">超长截断次数</div><div class="v" id="st-trunc">–</div></div>
+    <div class="card"><div class="k">平均单次耗时</div><div class="v"><span id="st-avg">–</span> <small>ns</small></div></div>
+    <div class="card"><div class="k">接口状态</div><div class="v" style="font-size:18px;padding-top:6px"><span id="api-dot" class="dot off"></span><span id="api-state">连接中</span></div></div>
+  </section>
+
+  <section class="panel">
+    <h2>发起一次格式化（POST /api/format，同样受容量约束并写日志）</h2>
+    <form class="grid" id="fmt-form">
+      <label class="f">调用点 site
+        <select name="site">
+          <option>ingest</option><option>validate</option><option>audit</option>
+          <option>export_csv</option><option>api_render</option><option>metric_tag</option>
+          <option>search_index</option><option>notify</option><option>archive_wal</option>
+          <option selected>api_manual</option>
+        </select>
+      </label>
+      <label class="f">记录 id
+        <input name="id" type="number" value="42">
+      </label>
+      <label class="f" style="grid-column: span 2;">记录名 name
+        <input name="name" type="text" value="a_reasonably_long_name_for_testing" autocomplete="off">
+      </label>
+      <label class="f">score
+        <input name="score" type="text" value="3.14159" inputmode="decimal">
+      </label>
+      <label class="f">缓冲容量 cap
+        <input name="cap" type="number" value="64" min="1" max="65536">
+      </label>
+      <button class="primary" type="submit">格式化并写日志</button>
+      <div class="quick">
+        <span>快速填充：</span>
+        <button type="button" class="ghost" data-fill="canon">原始复现 (id=42, cap=8)</button>
+        <button type="button" class="ghost" data-fill="long300">300 字符超长名</button>
+        <button type="button" class="ghost" data-cap="8">cap=8</button>
+        <button type="button" class="ghost" data-cap="48">cap=48</button>
+        <button type="button" class="ghost" data-cap="128">cap=128</button>
+        <button type="button" class="ghost" data-cap="256">cap=256</button>
+      </div>
+    </form>
+    <div class="banner" id="fmt-banner"></div>
+  </section>
+
+  <section class="panel">
+    <div class="tablehead">
+      <h2 style="margin:0">每次格式化的长度（GET /api/rows，最近 200 条，2 秒自动刷新）</h2>
+      <div><span class="hint" id="rows-hint">加载中…</span>
+        <button class="ghost" id="refresh-btn" type="button" style="height:30px;margin-left:10px">立即刷新</button>
+      </div>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr>
+          <th>#</th><th>时间</th><th>调用点</th><th class="num">记录id</th>
+          <th class="num">cap</th><th class="num">实际长度 n</th><th>状态</th>
+          <th class="num">耗时 ns</th><th>输出行（截断后实际内容）</th>
+        </tr></thead>
+        <tbody id="rows-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    契约：<code>row_format</code> 只写 <code>out[0..cap-1]</code> 并补 NUL；返回值是实际写入字节数（= strlen(out)），
+    不再是格式化函数的期望长度；短记录与旧 <code>sprintf("%d,%s,%.3f")</code> 逐字节一致。<br>
+    验收四份结果分开测试，报告位于 <code>artifacts/acceptance/summary.md</code>：R1 真实样本完整性（95 样本 + 200 万差分，0 不一致）、
+    R2 超长截断守卫（560 组 + ASan）、R3 返回值逐条比对（1524 条）、R4 单次 P99 ≈ 0.5µs（硬线 6µs）。
+  </footer>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
+  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LONG300 = "超长记录名-" + ("abcdefghijklmnopqrstuvwxyz0123456789-" .repeat(6)).slice(0, 290);
+
+function fmtTime(ns) {
+  const d = new Date(ns / 1e6);
+  const p = (x) => String(x).padStart(2, "0");
+  return `${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+
+async function loadStats() {
+  try {
+    const r = await fetch("/api/stats", { cache: "no-store" });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || "stats");
+    $("#st-total").textContent = j.total.toLocaleString();
+    $("#st-trunc").textContent = j.truncated.toLocaleString();
+    $("#st-avg").textContent = j.avg_latency_ns ? Math.round(j.avg_latency_ns).toLocaleString() : "0";
+    $("#api-dot").classList.remove("off");
+    $("#api-state").textContent = "接口正常";
+  } catch (e) {
+    $("#api-dot").classList.add("off");
+    $("#api-state").textContent = "接口不可达";
+  }
+}
+
+async function loadRows() {
+  try {
+    const r = await fetch("/api/rows?limit=200", { cache: "no-store" });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || "rows");
+    const body = $("#rows-body");
+    body.innerHTML = (j.rows || []).map((x) => `
+      <tr>
+        <td class="num">${x.id}</td>
+        <td style="white-space:nowrap;color:var(--muted)">${fmtTime(x.ts_ns)}</td>
+        <td><span class="tag site">${esc(x.site)}</span></td>
+        <td class="num">${x.rec_id}</td>
+        <td class="num">${x.cap}</td>
+        <td class="num len" title="返回值 = 实际写入字节数">${x.line_len}</td>
+        <td>${x.truncated ? '<span class="tag trunc">截断</span>' : '<span class="tag full">完整</span>'}</td>
+        <td class="num" style="color:var(--muted)">${x.latency_ns}</td>
+        <td><div class="line" title="${esc(x.line)}">${esc(x.line)}</div></td>
+      </tr>`).join("");
+    $("#rows-hint").textContent = `返回 ${j.returned} 条`;
+  } catch (e) {
+    $("#rows-hint").textContent = "加载失败：" + e.message;
+  }
+}
+
+async function refreshAll() { await Promise.all([loadStats(), loadRows()]); }
+
+$("#refresh-btn").addEventListener("click", refreshAll);
+setInterval(refreshAll, 2000);
+
+document.querySelectorAll("[data-fill]").forEach((b) => b.addEventListener("click", () => {
+  const f = $("#fmt-form");
+  if (b.dataset.fill === "canon") {
+    f.id.value = 42; f.name.value = "a_reasonably_long_name_for_testing";
+    f.score.value = "3.14159"; f.cap.value = 8; f.site.value = "ingest";
+  } else if (b.dataset.fill === "long300") {
+    f.id.value = 2026; f.name.value = LONG300; f.score.value = 87.654; f.cap.value = 64;
+    f.site.value = "metric_tag";
+  }
+}));
+document.querySelectorAll("[data-cap]").forEach((b) => b.addEventListener("click", () => {
+  $("#fmt-form").cap.value = b.dataset.cap;
+}));
+
+$("#fmt-form").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const f = ev.target;
+  const banner = $("#fmt-banner");
+  banner.className = "banner"; banner.textContent = "提交中…";
+  const payload = {
+    site: f.site.value,
+    id: Number(f.id.value) || 0,
+    name: f.name.value,
+    score: Number(f.score.value) || 0,
+    cap: Number(f.cap.value) || 0,
+  };
+  try {
+    const r = await fetch("/api/format", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const j = await r.json();
+    if (!r.ok || !j.ok) throw new Error(j.error || `HTTP ${r.status}`);
+    banner.className = "banner ok";
+    banner.textContent =
+      `已写入日志 #${j.row_id} · 站点 ${j.site} · cap=${j.cap} · 实际长度 n=${j.n} ` +
+      `· ${j.truncated ? "已截断（只写前 " + j.n + " 字节）" : "完整"} · 耗时 ${j.latency_ns}ns\n输出：${j.line}`;
+    await refreshAll();
+  } catch (e) {
+    banner.className = "banner err";
+    banner.textContent = "格式化失败：" + e.message;
+  }
+});
+
+refreshAll();
+</script>
+</body>
+</html>
