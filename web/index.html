@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配置变更控制台 · 锁层级重做</title>
+<style>
+  :root {
+    --bg:#0f1420; --panel:#182033; --panel2:#1f2a44; --line:#2c3a5e;
+    --txt:#e8edff; --dim:#9aa7d0; --accent:#6ea8fe; --ok:#3ddc97; --warn:#ffd166; --err:#ff6b6b;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+         background:var(--bg); color:var(--txt); }
+  header { padding:18px 28px; border-bottom:1px solid var(--line);
+           display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; }
+  header h1 { font-size:20px; margin:0; }
+  header .sub { color:var(--dim); font-size:13px; }
+  main { max-width:1180px; margin:0 auto; padding:22px 28px 60px;
+         display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px;
+          padding:18px 20px; }
+  .card h2 { font-size:15px; margin:0 0 12px; display:flex; align-items:center; gap:8px; }
+  .tag { font-size:11px; padding:2px 8px; border-radius:999px; background:var(--panel2);
+         border:1px solid var(--line); color:var(--dim); }
+  .tag.net { color:#9ec5fe; border-color:#3b5b96; }
+  .tag.store { color:#a7f3d0; border-color:#2f7d5b; }
+  label { display:block; font-size:12px; color:var(--dim); margin:10px 0 4px; }
+  input { width:100%; padding:9px 10px; border-radius:8px; border:1px solid var(--line);
+          background:#101728; color:var(--txt); font-size:14px; }
+  input:focus { outline:none; border-color:var(--accent); }
+  .actions { grid-column:1 / -1; display:flex; gap:12px; flex-wrap:wrap; }
+  button { cursor:pointer; border:1px solid transparent; border-radius:9px; padding:11px 18px;
+           font-size:14px; font-weight:600; color:#0b1020; }
+  button.net { background:#6ea8fe; }
+  button.store { background:#3ddc97; }
+  button.mixed { background:linear-gradient(90deg,#6ea8fe,#3ddc97); }
+  button.ghost { background:var(--panel2); color:var(--txt); border-color:var(--line); }
+  button:disabled { opacity:.55; cursor:wait; }
+  .result { grid-column:1 / -1; display:none; border-radius:10px; padding:12px 16px;
+            font-size:13px; line-height:1.7; white-space:pre-wrap; word-break:break-all; }
+  .result.ok { display:block; background:#12291f; border:1px solid #2f7d5b; color:#bdf5dd; }
+  .result.err { display:block; background:#2c1620; border:1px solid #8a3b4d; color:#ffc9d1; }
+  .full { grid-column:1 / -1; }
+  pre.hier { background:#0c1222; border:1px solid var(--line); border-radius:10px;
+             padding:14px 16px; font-size:12.5px; line-height:1.7; color:#cdd8ff;
+             overflow:auto; margin:0; }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line);
+           vertical-align:top; }
+  th { color:var(--dim); font-weight:600; position:sticky; top:0; background:var(--panel); }
+  .kind { padding:1px 8px; border-radius:999px; font-size:11px; }
+  .kind-1 { background:#1d3a6b; color:#9ec5fe; }
+  .kind-2 { background:#14452f; color:#a7f3d0; }
+  .kind-3 { background:#3a2f6b; color:#d6c9ff; }
+  .logwrap { max-height:340px; overflow:auto; }
+  .muted { color:var(--dim); font-size:12px; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:18px; grid-column:1/-1; }
+  @media (max-width:860px){ main{grid-template-columns:1fr;} .row2{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+<header>
+  <h1>配置变更控制台</h1>
+  <span class="sub">一次变更两类配置 · 锁层级拆内层（内层不再加锁，调用者持有前提）</span>
+  <span class="tag" id="health">检查接口…</span>
+</header>
+
+<main>
+  <section class="card">
+    <h2>网络配置 <span class="tag net">层级锁 NET · level 1</span></h2>
+    <label>listen_port</label><input id="net-listen_port" value="8080">
+    <label>bind_addr</label><input id="net-bind_addr" value="127.0.0.1">
+    <label>max_conn</label><input id="net-max_conn" value="1024">
+  </section>
+
+  <section class="card">
+    <h2>存储配置 <span class="tag store">层级锁 STORE · level 2</span></h2>
+    <label>data_dir</label><input id="store-data_dir" value="/var/lib/cfgstore">
+    <label>fsync</label><input id="store-fsync" value="1">
+    <label>cache_mb</label><input id="store-cache_mb" value="64">
+  </section>
+
+  <div class="actions">
+    <button class="net" id="btn-net" onclick="submitChange('net')">提交网络变更</button>
+    <button class="store" id="btn-store" onclick="submitChange('store')">提交存储变更</button>
+    <button class="mixed" id="btn-mixed" onclick="submitChange('mixed')">提交混合变更（同时改两种）</button>
+    <button class="ghost" onclick="loadAll()">刷新配置与日志</button>
+  </div>
+
+  <div id="result" class="result"></div>
+
+  <section class="card full">
+    <h2>锁持有层级图（不成环）<span class="tag">函数名 _held 即前提契约</span></h2>
+<pre class="hier" id="hier">NET (level 1, net_mu)  ──┐
+                        ├──&gt; STORE (level 2, store_mu) ──&gt; LOG (level 3, change.log.mu)
+单类变更只取其中一支；混合变更按 NET → STORE 固定顺序持有。
+内层 cfg_change_apply_locked() / nest_step_*_held() 不再加 net/store 锁，
+前提由外层 cfg_change_apply() 按 kind 加锁保证。</pre>
+  </section>
+
+  <div class="row2">
+    <section class="card">
+      <h2>当前生效配置 <span class="tag">来自 SQLite</span></h2>
+      <pre class="hier" id="config-view" style="max-height:260px;overflow:auto">加载中…</pre>
+    </section>
+    <section class="card">
+      <h2>变更日志 <span class="tag">storage/change.log</span>
+        <button class="ghost" style="margin-left:auto;padding:4px 10px;font-size:12px" onclick="loadLog()">刷新</button>
+      </h2>
+      <div class="logwrap">
+        <table>
+          <thead><tr><th>seq</th><th>类型</th><th>change_id</th><th>结果</th><th>时间(ms)</th></tr></thead>
+          <tbody id="log-body"><tr><td colspan="5" class="muted">加载中…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+const KIND_NAME = {1:['net','网络'], 2:['store','存储'], 3:['mixed','混合']};
+
+function val(id){ return document.getElementById(id).value.trim(); }
+
+function collectNet(){
+  return { listen_port: val('net-listen_port'), bind_addr: val('net-bind_addr'),
+           max_conn: val('net-max_conn') };
+}
+function collectStore(){
+  return { data_dir: val('store-data_dir'), fsync: val('store-fsync'),
+           cache_mb: val('store-cache_mb') };
+}
+
+function showResult(ok, text){
+  const el = document.getElementById('result');
+  el.className = 'result ' + (ok ? 'ok' : 'err');
+  el.textContent = text;
+}
+
+function setBusy(busy){
+  for (const id of ['btn-net','btn-store','btn-mixed']) document.getElementById(id).disabled = busy;
+}
+
+async function submitChange(kind){
+  setBusy(true);
+  const payload = { kind };
+  if (kind === 'net' || kind === 'mixed') payload.net = collectNet();
+  if (kind === 'store' || kind === 'mixed') payload.store = collectStore();
+  try {
+    const r = await fetch('/api/changes', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(payload)
+    });
+    const data = await r.json().catch(()=>null);
+    if (r.ok && data && data.ok) {
+      showResult(true,
+        '✅ ' + (kind==='mixed' ? '混合变更走完' : (kind==='net'?'网络变更':'存储变更')) +
+        '\nchange_id=' + data.change_id + '  log_seq=' + data.log_seq +
+        '\nnet_applied=' + data.net_applied + '  store_applied=' + data.store_applied +
+        '\n层级锁等待合计=' + (data.wait_ns/1e6).toFixed(3) + ' ms\n' + (data.message||''));
+    } else {
+      showResult(false, '❌ 提交被拒绝：HTTP ' + r.status + '\n' +
+        ((data && data.error) ? data.error : '无响应'));
+    }
+  } catch (e) {
+    showResult(false, '❌ 接口调用失败：' + e);
+  } finally {
+    setBusy(false);
+    await loadConfig();
+    await loadLog();
+  }
+}
+
+async function loadConfig(){
+  try {
+    const r = await fetch('/api/config');
+    const c = await r.json();
+    document.getElementById('config-view').textContent =
+      JSON.stringify(c, null, 2);
+    for (const k of Object.keys(c.net||{})) {
+      const el = document.getElementById('net-' + k);
+      if (el) el.value = c.net[k];
+    }
+    for (const k of Object.keys(c.store||{})) {
+      const el = document.getElementById('store-' + k);
+      if (el) el.value = c.store[k];
+    }
+    document.getElementById('health').textContent = '接口正常';
+    document.getElementById('health').style.color = 'var(--ok)';
+  } catch (e) {
+    document.getElementById('health').textContent = '接口不可达';
+    document.getElementById('health').style.color = 'var(--err)';
+  }
+}
+
+async function loadLog(){
+  try {
+    const r = await fetch('/api/changes');
+    const data = await r.json();
+    const body = document.getElementById('log-body');
+    const recs = (data.records||[]).slice().reverse();
+    if (!recs.length) { body.innerHTML = '<tr><td colspan="5" class="muted">暂无变更记录</td></tr>'; return; }
+    body.innerHTML = recs.map(x => {
+      const k = KIND_NAME[x.kind] || [x.kind,'?'];
+      return '<tr><td>'+x.seq+'</td>' +
+        '<td><span class="kind kind-'+x.kind+'">'+k[1]+'</span></td>' +
+        '<td>'+x.change_id+'</td><td>'+(x.result===1?'applied':x.result)+'</td>' +
+        '<td class="muted">'+x.ts_ms+'</td></tr>';
+    }).join('');
+  } catch (e) { /* 自动刷新静默 */ }
+}
+
+async function loadAll(){ await loadConfig(); await loadLog(); }
+loadAll();
+setInterval(loadLog, 3000);
+</script>
+</body>
+</html>
