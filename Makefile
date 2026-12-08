@@ -23,6 +23,10 @@ build/$(MODE):
 build/$(MODE)/%.o: src/%.c | build/$(MODE)
 	$(CC) $(CFLAGS) -c $< -o $@
 
+# 序列化是线上热路径，按发布时的优化级别编译；其余模块保持无优化以便暴露缺陷
+build/$(MODE)/serialize.o: CFLAGS += -O2
+build/$(MODE)/test_serialize_p99: CFLAGS += -O2
+
 build/$(MODE)/test_%: tests/test_%.c $(OBJS) | build/$(MODE)
 	$(CC) $(CFLAGS) $< $(OBJS) $(LDFLAGS) -lpthread -o $@
 
