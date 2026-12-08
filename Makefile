@@ -8,7 +8,7 @@ SAN := -fsanitize=thread
 else
 SAN :=
 endif
-CFLAGS := $(BASE) $(SAN)
+CFLAGS := $(BASE) -DMODE_NAME=\"$(MODE)\" $(SAN)
 LDFLAGS := $(SAN)
 
 SRCS := $(wildcard src/*.c)
