@@ -1,0 +1,24 @@
+CORE group=all_ok
+CORE all_ok     ok=3
+CONTRACT all_ok     rc=0 open_failed=0 read_failed=0
+CORE bytes_read_head=8,7,0
+CORE content_a=alpha=1
+
+CORE content_b=beta=2
+
+
+CORE group=open_fail
+CORE open_fail  ok=2
+CONTRACT open_fail  rc=1 open_failed=1 read_failed=0
+CORE bytes_read_head=8,-1,7
+CORE group=read_fail
+CORE read_fail  ok=2
+CONTRACT read_fail  rc=1 open_failed=0 read_failed=1
+CORE bytes_read_head=8,-1,7
+CORE group=mixed_seq
+CORE n0         ok=2
+CONTRACT n0         rc=1 open_failed=1 read_failed=2
+CORE n1         ok=2
+CONTRACT n1         rc=1 open_failed=1 read_failed=2
+CORE empty      ok=0
+CONTRACT empty      rc=0 open_failed=0 read_failed=0

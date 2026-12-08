@@ -34,4 +34,12 @@ clean:
 
 -include $(wildcard build/*/*.d)
 
-.PHONY: all run clean
+.PHONY: all run clean ops acceptance
+
+# 运维组件：采样进程 + 接口自测（不进 tests 目标，避免链接进每个用例）
+ops:
+	sh ops/build.sh
+
+# 四份验收数据，写到 results/
+acceptance: all ops
+	sh tools/run_acceptance.sh $${BASE_DIR:?usage: make acceptance BASE_DIR=<pristine-checkout-dir>}

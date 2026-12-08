@@ -1,0 +1,23 @@
+@@ test_fdleak
+fdleak: before=4 after=4 leaked=0 ok=15 open_failed=0 read_failed=1
+@@ exit=0
+@@ test_errnoreset
+errnoreset: parse '123' ok=0 v=0 (expect ok=1)
+errnoreset: parse 'abc' ok=0
+@@ exit=0
+@@ test_shortio
+shortio: wanted=1048576 wrote=65536
+shortio: read wanted=64 got=64
+@@ exit=0
+@@ test_mreuse
+mreuse: len=4096 found=85
+mreuse: after unmap base=0x7d662c04c000
+@@ exit=139
+@@ test_permbits
+permbits: private mode=2114 (expect 0600)
+permbits: public mode=1204 (expect 0644)
+@@ exit=0
+@@ test_dupclose
+dupclose: done 500 rounds
+dupclose: probe fd=3 (if it keeps rising, fds leak)
+@@ exit=0

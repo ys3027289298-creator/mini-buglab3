@@ -1,0 +1,36 @@
+@@ test_fdleak
+fdleak: <resource-metric-see-fds.curve>
+@@ exit=0
+@@ test_errnoreset
+errnoreset: parse '123' ok=0 v=0 (expect ok=1)
+errnoreset: parse 'abc' ok=0
+@@ exit=0
+@@ test_shortio
+shortio: wanted=1048576 wrote=65536
+shortio: read wanted=64 got=64
+@@ exit=0
+@@ test_mreuse
+mreuse: len=4096 found=85
+mreuse: after unmap base=0xADDR
+AddressSanitizer:DEADLYSIGNAL
+=================================================================
+==PID==ERROR: AddressSanitizer: SEGV on unknown address 0xADDR (pc 0xADDR bp 0xADDR sp 0xADDR T0)
+==PID==The signal is caused by a READ memory access.
+    #0 0xADDR in find_byte src/mreuse.c:LINE
+    #1 0xADDR in main tests/test_mreuse.c:21
+    #2 0xADDR  (/lib/x86_64-linux-gnu/libc.so.6+0xADDR) (BuildId: ID)
+    #3 0xADDR in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0xADDR) (BuildId: ID)
+    #4 0xADDR in _start (<BIN>/build/asan/test_XADDR) (BuildId: ID)
+
+AddressSanitizer can not provide additional info.
+SUMMARY: AddressSanitizer: SEGV src/mreuse.c:LINE in find_byte
+==PID==ABORTING
+@@ exit=1
+@@ test_permbits
+permbits: private mode=2114 (expect 0600)
+permbits: public mode=1204 (expect 0644)
+@@ exit=0
+@@ test_dupclose
+dupclose: done 500 rounds
+dupclose: <resource-metric-see-fds.curve>
+@@ exit=0

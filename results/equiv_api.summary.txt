@@ -1,0 +1,2 @@
+CORE: IDENTICAL lines=15
+CONTRACT: 6 lines -> /home/ys/feedback/uidreczz28j7SvDYuTg/results/equiv_api.contract_split.txt

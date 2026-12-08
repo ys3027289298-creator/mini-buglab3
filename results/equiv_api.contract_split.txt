@@ -1,0 +1,6 @@
+CONTRACT all_ok     rc=0 open_failed=0 read_failed=0
+CONTRACT open_fail  rc=1 open_failed=1 read_failed=0
+CONTRACT read_fail  rc=1 open_failed=0 read_failed=1
+CONTRACT n0         rc=1 open_failed=1 read_failed=2
+CONTRACT n1         rc=1 open_failed=1 read_failed=2
+CONTRACT empty      rc=0 open_failed=0 read_failed=0

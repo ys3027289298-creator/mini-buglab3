@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>描述符曲线 · 运维</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="viz-root">
+<header class="page-head">
+  <h1>常驻描述符</h1>
+  <p class="subtitle">每小时一行，来自运维表 <code>fd_ops</code>。硬上限 <span id="cap-inline">192</span>。</p>
+</header>
+
+<section class="filter-row" aria-label="时间范围">
+  <div class="range" role="group" aria-label="时间范围">
+    <button type="button" class="range-btn" data-hours="24">近 24 小时</button>
+    <button type="button" class="range-btn is-selected" data-hours="48">近 48 小时</button>
+    <button type="button" class="range-btn" data-hours="168">近 7 天</button>
+    <button type="button" class="range-btn" data-hours="720">近 30 天</button>
+  </div>
+</section>
+
+<section class="stat-row">
+  <div class="stat-tile">
+    <div class="stat-label">当前存活</div>
+    <div class="stat-value" id="stat-live">—</div>
+    <div class="stat-delta" id="stat-delta"></div>
+  </div>
+  <div class="stat-tile">
+    <div class="stat-label">窗口内峰值</div>
+    <div class="stat-value" id="stat-peak">—</div>
+  </div>
+  <div class="stat-tile">
+    <div class="stat-label">硬上限</div>
+    <div class="stat-value" id="stat-cap">—</div>
+  </div>
+</section>
+
+<figure class="chart-card" id="chart-card">
+  <figcaption>
+    <span class="chart-title">常驻描述符随时间变化</span>
+    <span class="chart-sub">每小时采样一次 · 单位：个</span>
+  </figcaption>
+  <div class="plot-wrap">
+    <svg id="plot" class="plot" role="img"
+         aria-label="常驻描述符随时间的折线图，横轴为整点时间，纵轴为描述符数，上限 192。"></svg>
+    <div class="tooltip" id="tooltip" hidden></div>
+    <div class="empty" id="empty" hidden>该时间窗口内还没有采样数据。采集器每小时写入一行。</div>
+  </div>
+  <div class="legend-row" id="legend-row" hidden>
+    <span class="legend-item"><span class="legend-line"></span>存活描述符</span>
+    <span class="legend-item legend-cap"><span class="legend-dash"></span>硬上限 192</span>
+  </div>
+</figure>
+
+<section class="table-section">
+  <button type="button" class="table-toggle" id="table-toggle" aria-expanded="false">
+    展开数据表
+  </button>
+  <div class="table-wrap" id="table-wrap" hidden>
+    <table id="data-table">
+      <thead>
+        <tr><th scope="col">整点</th><th scope="col" class="num">存活描述符</th>
+            <th scope="col" class="num">打开失败累计</th><th scope="col">来源</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<script src="app.js"></script>
+</body>
+</html>

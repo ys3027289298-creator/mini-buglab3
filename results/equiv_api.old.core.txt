@@ -1,0 +1,15 @@
+CORE group=all_ok
+CORE all_ok     ok=3
+CORE bytes_read_head=8,7,0
+CORE content_a=alpha=1
+CORE content_b=beta=2
+CORE group=open_fail
+CORE open_fail  ok=2
+CORE bytes_read_head=8,-1,7
+CORE group=read_fail
+CORE read_fail  ok=2
+CORE bytes_read_head=8,-1,7
+CORE group=mixed_seq
+CORE n0         ok=2
+CORE n1         ok=2
+CORE empty      ok=0

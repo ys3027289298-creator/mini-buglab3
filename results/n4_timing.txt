@@ -1,0 +1,10 @@
+files=10000 rounds=12
+raw_median_ms=30.872 lifecycle_median_ms=29.871
+raw_min_ms=25.958 lifecycle_min_ms=26.582
+per_file_delta_ns=-100.0
+criterion: per_file_delta_ns <= 500 : PASS
+criterion: lifecycle_median_ms <= 45 : PASS
+
+# B. 端到端一万文件批读（各 3 轮，取 P99 中位）
+old_p99_ms(med3)=43.190 new_p99_ms(med3)=40.589
+criterion: new_p99 <= 45ms : PASS

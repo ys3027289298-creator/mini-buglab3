@@ -1,0 +1,7 @@
+Segmentation fault (core dumped)
+Segmentation fault (core dumped)
+equiv[plain]: IDENTICAL
+equiv[asan]: IDENTICAL
+CORE: IDENTICAL lines=15
+CONTRACT: 6 lines -> /home/ys/feedback/uidreczz28j7SvDYuTg/results/equiv_api.contract_split.txt
+legacy_caller: IDENTICAL success_count=2

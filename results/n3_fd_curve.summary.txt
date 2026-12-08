@@ -1,0 +1,7 @@
+old: start_end_fds = 4 9528
+new: start_end_fds = 4 4
+new: capacity=192 live=0 open_failures=0
+criterion: new_end_fds <= 200 : PASS
+criterion: new_end_fds == start_fds (+/-2) : PASS
+criterion: new_end_fds < capacity + 8 (不随迭代增长) : PASS
+criterion: 末 10 次采样极差 <= 4 : PASS (range=0)

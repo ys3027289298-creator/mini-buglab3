@@ -1,0 +1,8 @@
+=== 旧实现 / A 打不开 ===
+open_fail: before=4 after=4 delta=0 ok=2 open_failed=-1 read_failed=-1
+=== 新实现 / A 打不开 ===
+open_fail: before=4 after=4 delta=0 ok=2 open_failed=1 read_failed=0
+=== 旧实现 / B 读不了 ===
+read_fail: before=4 after=1004 delta=1000 ok=2 open_failed=-1 read_failed=-1
+=== 新实现 / B 读不了 ===
+read_fail: before=4 after=4 delta=0 ok=2 open_failed=0 read_failed=1
