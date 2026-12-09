@@ -1,3 +1,6 @@
 build/
 *.o
 *.d
+artifacts/timeout.db
+artifacts/timediff/*.db
+verify/repro_old.db

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>请求耗时 · 时间相减验收面板</title>
+<style>
+  :root {
+    color-scheme: light;
+    --surface-0: #f7f7f6; --surface-1: #fcfcfb;
+    --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #78766f;
+    --line: #e4e3df; --grid: #e9e8e4;
+    --series-1: #2a78d6;
+    --ok-bg: rgba(27,175,122,.14); --ok-fg: #0f7a52;
+    --bad-bg: rgba(227,73,72,.14); --bad-fg: #a32020;
+    --warn-bg: rgba(214,158,46,.16); --warn-fg: #7a5600;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --surface-0: #111110; --surface-1: #1a1a19;
+      --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #9b998f;
+      --line: #2c2c29; --grid: #262624;
+      --series-1: #3987e5;
+      --ok-bg: rgba(27,175,122,.20); --ok-fg: #6fe0b4;
+      --bad-bg: rgba(230,103,103,.22); --bad-fg: #ff9c9c;
+      --warn-bg: rgba(230,190,80,.20); --warn-fg: #e8c675;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--surface-0); color:var(--text-primary);
+         font:15px/1.6 -apple-system,"Segoe UI",Roboto,"PingFang SC",sans-serif; }
+  header { padding:22px 26px 14px; border-bottom:1px solid var(--line); }
+  h1 { font-size:19px; margin:0 0 3px; font-weight:650; }
+  .sub { color:var(--text-secondary); font-size:13px; }
+  main { padding:20px 26px 40px; max-width:1100px; margin:0 auto; }
+  .card { background:var(--surface-1); border:1px solid var(--line);
+          border-radius:12px; padding:18px; margin-bottom:18px; }
+  .label { color:var(--text-muted); font-size:12px; letter-spacing:.05em;
+           text-transform:uppercase; }
+  .value { font-size:26px; font-weight:650; margin-top:4px;
+           font-variant-numeric:tabular-nums; }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+           gap:14px; margin-bottom:18px; }
+  .tile { background:var(--surface-1); border:1px solid var(--line);
+          border-radius:12px; padding:14px 16px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th,td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--line); }
+  th { color:var(--text-muted); font-weight:500; font-size:12px; }
+  td.num,th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .badge { display:inline-block; padding:1px 8px; border-radius:999px;
+           font-size:12px; font-weight:600; }
+  .badge.ok { background:var(--ok-bg); color:var(--ok-fg); }
+  .badge.bad { background:var(--bad-bg); color:var(--bad-fg); }
+  .badge.warn { background:var(--warn-bg); color:var(--warn-fg); }
+  .controls { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  select,button { font:inherit; font-size:13px; padding:5px 10px; border-radius:8px;
+                  border:1px solid var(--line); background:var(--surface-1);
+                  color:var(--text-primary); }
+  button:hover,select:hover { border-color:var(--text-muted); }
+  .empty { color:var(--text-muted); font-size:13px; padding:24px 0; }
+  .note { color:var(--text-muted); font-size:12.5px; margin-top:10px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>请求耗时 · 时间相减验收面板</h1>
+  <div class="sub">每笔耗时 = 后一个时间点减前一个 · 接口 /api/requests · 汇总来自定时任务 /api/batches</div>
+</header>
+<main>
+  <div class="tiles">
+    <div class="tile"><div class="label">请求总数</div>
+      <div class="value" id="t-n">—</div></div>
+    <div class="tile"><div class="label">超时 / 非法</div>
+      <div class="value" id="t-bad">—</div></div>
+    <div class="tile"><div class="label">最小 / 最大耗时</div>
+      <div class="value" id="t-range" style="font-size:18px">—</div></div>
+    <div class="tile"><div class="label">汇总批次</div>
+      <div class="value" id="t-batches">—</div></div>
+  </div>
+
+  <section class="card">
+    <div class="controls" style="justify-content:space-between;margin-bottom:10px">
+      <div>
+        <div class="label">逐笔耗时 · 直接读 elapsed_ns（纳秒整数）</div>
+        <div class="sub" id="c-range" style="margin-top:2px">—</div>
+      </div>
+      <div class="controls">
+        <label class="sub">最近
+          <select id="limit">
+            <option value="30">30 笔</option>
+            <option value="100" selected>100 笔</option>
+            <option value="200">200 笔</option>
+            <option value="500">500 笔</option>
+          </select>
+        </label>
+        <button id="refresh" type="button">刷新</button>
+      </div>
+    </div>
+    <table>
+      <thead><tr>
+        <th class="num">request_id</th>
+        <th class="num">耗时 (ns)</th>
+        <th class="num">显示</th>
+        <th class="num">预算</th>
+        <th>结论</th>
+        <th>开始 → 结束</th>
+      </tr></thead>
+      <tbody id="rows"><tr><td colspan="6" class="sub">加载中…</td></tr></tbody>
+    </table>
+    <div id="empty" class="empty" hidden>暂无数据。先运行 make -f timeout.mk ingest 与定时汇总。</div>
+    <div class="note" id="check"></div>
+  </section>
+
+  <section class="card">
+    <div class="label">按批汇总（定时任务写入 request_stats）</div>
+    <table>
+      <thead><tr>
+        <th>批次</th><th class="num">请求数</th><th class="num">超时</th>
+        <th class="num">P50 (ns)</th><th class="num">P99 (ns)</th>
+        <th class="num">最小</th><th class="num">最大</th>
+      </tr></thead>
+      <tbody id="batches"><tr><td colspan="7" class="sub">加载中…</td></tr></tbody>
+    </table>
+  </section>
+</main>
+<script>
+(function () {
+  "use strict";
+
+  /* 只做显示用的换算：库里存的是纳秒整数，接口原样传出 */
+  function fmtNs(v) {
+    if (v === null || v === undefined) return "—";
+    const n = Number(v);
+    if (n === 0) return "0 ns";
+    const a = Math.abs(n);
+    if (a >= 1e9) return (n / 1e9).toFixed(3) + " s";
+    if (a >= 1e6) return (n / 1e6).toFixed(3) + " ms";
+    if (a >= 1e3) return (n / 1e3).toFixed(3) + " μs";
+    return n + " ns";
+  }
+
+  const verdictBadge = (v) => {
+    const cls = v === "within" ? "ok" : v === "exceeded" ? "bad" : "warn";
+    const text = v === "within" ? "未超时" : v === "exceeded" ? "超时" : "非法";
+    return `<span class="badge ${cls}">${text}</span>`;
+  };
+
+  async function load() {
+    const lim = Number(document.getElementById("limit").value);
+    const [stats, reqs, batches] = await Promise.all([
+      fetch("/api/stats").then(r => r.json()),
+      fetch("/api/requests?limit=" + lim).then(r => r.json()),
+      fetch("/api/batches").then(r => r.json()),
+    ]);
+
+    document.getElementById("t-n").textContent = stats.n_requests ?? "—";
+    document.getElementById("t-bad").textContent =
+      (stats.n_exceeded ?? 0) + " / " + (stats.n_invalid ?? 0);
+    document.getElementById("t-range").textContent =
+      fmtNs(stats.min_ns) + " ~ " + fmtNs(stats.max_ns);
+    document.getElementById("t-batches").textContent = stats.n_batches ?? 0;
+
+    const rows = reqs.slice().reverse();   // 按 request_id 递增
+    document.getElementById("empty").hidden = rows.length > 0;
+
+    /* 面板自检：每一行都用同一份开始/结束时间点重算一次，
+     * 与库里的 elapsed_ns 对照。这条检查就是「前端按接口显示每笔」时
+     * 看到的数字，和落库值必须一致。 */
+    let mismatch = 0, zero = 0, negative = 0;
+    const tb = document.getElementById("rows");
+    tb.innerHTML = "";
+    for (const r of rows) {
+      const a = Number(r.start_sec) * 1e9 + Number(r.start_nsec);
+      const b = Number(r.end_sec) * 1e9 + Number(r.end_nsec);
+      /* 秒值在 1.7e9 量级时 double 只保留到约 1e-7 s，逐笔重算仅作
+       * 粗检；精确断言在服务端与验收测试里做（纳秒整数）。 */
+      const approx = Math.round(b - a);
+      if (Math.abs(approx - Number(r.elapsed_ns)) > 1e6) mismatch++;
+      if (Number(r.elapsed_ns) === 0) zero++;
+      if (Number(r.elapsed_ns) < 0) negative++;
+
+      const tr = document.createElement("tr");
+      tr.innerHTML =
+        `<td class="num">${r.request_id}</td>` +
+        `<td class="num">${r.elapsed_ns}</td>` +
+        `<td class="num">${fmtNs(r.elapsed_ns)}</td>` +
+        `<td class="num">${r.budget_ms} ms</td>` +
+        `<td>${verdictBadge(r.verdict)}</td>` +
+        `<td>${r.start_sec}.${String(r.start_nsec).padStart(9, "0")} → ` +
+        `${r.end_sec}.${String(r.end_nsec).padStart(9, "0")}</td>`;
+      tb.appendChild(tr);
+    }
+    document.getElementById("c-range").textContent =
+      `共 ${rows.length} 笔 · 其中同秒 ${rows.filter(r => r.start_sec === r.end_sec).length} 笔`;
+
+    const chk = [];
+    chk.push(`逐笔重算粗检不一致: ${mismatch}`);
+    chk.push(`耗时为 0 的笔数: ${zero}`);
+    chk.push(`耗时为负的笔数: ${negative}`);
+    document.getElementById("check").textContent =
+      "面板自检（与库内 elapsed_ns 对照）：" + chk.join(" · ") +
+      (mismatch || zero || negative ? " —— 与预期不符" : " —— 全部一致");
+
+    const bt = document.getElementById("batches");
+    bt.innerHTML = "";
+    if (!batches.length) {
+      bt.innerHTML = '<tr><td colspan="7" class="sub">还没有批次（运行汇总脚本）</td></tr>';
+    }
+    for (const b of batches) {
+      const tr = document.createElement("tr");
+      tr.innerHTML =
+        `<td>${b.batch_start} ~ ${b.batch_end}</td>` +
+        `<td class="num">${b.n_requests}</td>` +
+        `<td class="num">${b.n_exceeded}</td>` +
+        `<td class="num">${fmtNs(b.elapsed_p50_ns)}</td>` +
+        `<td class="num">${fmtNs(b.elapsed_p99_ns)}</td>` +
+        `<td class="num">${fmtNs(b.elapsed_min_ns)}</td>` +
+        `<td class="num">${fmtNs(b.elapsed_max_ns)}</td>`;
+      bt.appendChild(tr);
+    }
+  }
+
+  document.getElementById("limit").addEventListener("change", load);
+  document.getElementById("refresh").addEventListener("click", load);
+  load().catch(e => {
+    document.getElementById("empty").hidden = false;
+    document.getElementById("empty").textContent = "接口不可用：" + e.message;
+  });
+})();
+</script>
+</body>
+</html>
