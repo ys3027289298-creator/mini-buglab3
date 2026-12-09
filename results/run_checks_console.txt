@@ -1,0 +1,57 @@
+== [plain] make build/plain/test_dupclose
+== [plain] exit=0 -> results/checks_plain.txt
+dupclose: reference full fdt_close incl close(2) = 967.7 ns/op (OS syscall bound, not part of the 30ns table budget)
+dupclose: metric7 tier sweep caps=8..6536 (6529 tiers) failures=0
+dupclose: fd count before=4 after=4 (delta=0)
+dupclose: criterion [1] double-close second fails        : PASS
+dupclose: criterion [2] closed handle r/w blocked       : checked
+dupclose: criterion [3] interleaved new fd unaffected   : PASS
+dupclose: criterion [4] never-opened close fails        : PASS
+dupclose: criterion [5] one table close <= 30 ns       : PASS (6.538 ns)
+dupclose: criterion [6] 10k closes wrong-close count 0  : PASS
+dupclose: criterion [7] caps 8..6536 all pass first 4   : PASS
+dupclose: criterion [8] open/close counts equal        : PASS
+DUPLOSEC_ACCEPTANCE result=PASS checks=8305 failures=0
+== [plain] GREEN
+== [o2] gcc -O2 standalone
+== [o2] exit=0 -> results/checks_o2.txt
+dupclose: metric5 table-close adjudication best=4.035 ns/op (limit 30) -> PASS
+dupclose: criterion [5] one table close <= 30 ns       : PASS (4.035 ns)
+DUPLOSEC_ACCEPTANCE result=PASS checks=8305 failures=0
+== [o2] GREEN
+== [asan] make MODE=asan build/asan/test_dupclose
+== [asan] run
+== [asan] exit=0 -> results/checks_asan.txt
+dupclose: reference full fdt_close incl close(2) = 5325.2 ns/op (OS syscall bound, not part of the 30ns table budget)
+dupclose: metric7 tier sweep caps=8..6536 (6529 tiers) failures=0
+dupclose: fd count before=4 after=4 (delta=0)
+dupclose: criterion [1] double-close second fails        : PASS
+dupclose: criterion [2] closed handle r/w blocked       : checked
+dupclose: criterion [3] interleaved new fd unaffected   : PASS
+dupclose: criterion [4] never-opened close fails        : PASS
+dupclose: criterion [5] one table close <= 30 ns       : PASS (44.032 ns, sanitizer)
+dupclose: criterion [6] 10k closes wrong-close count 0  : PASS
+dupclose: criterion [7] caps 8..6536 all pass first 4   : PASS
+dupclose: criterion [8] open/close counts equal        : PASS
+DUPLOSEC_ACCEPTANCE result=PASS checks=8305 failures=0
+== [asan] GREEN
+== [tsan] make MODE=tsan build/tsan/test_dupclose
+== [tsan] run
+== [tsan] exit=0 -> results/checks_tsan.txt
+dupclose: reference full fdt_close incl close(2) = 1415.9 ns/op (OS syscall bound, not part of the 30ns table budget)
+dupclose: metric7 tier sweep caps=8..6536 (6529 tiers) failures=0
+dupclose: fd count before=4 after=4 (delta=0)
+dupclose: criterion [1] double-close second fails        : PASS
+dupclose: criterion [2] closed handle r/w blocked       : checked
+dupclose: criterion [3] interleaved new fd unaffected   : PASS
+dupclose: criterion [4] never-opened close fails        : PASS
+dupclose: criterion [5] one table close <= 30 ns       : PASS (36.569 ns, sanitizer)
+dupclose: criterion [6] 10k closes wrong-close count 0  : PASS
+dupclose: criterion [7] caps 8..6536 all pass first 4   : PASS
+dupclose: criterion [8] open/close counts equal        : PASS
+DUPLOSEC_ACCEPTANCE result=PASS checks=8305 failures=0
+== [tsan] GREEN
+== make all（全部测试目标可编译链接）
+== make all exit=0
+
+RUN_CHECKS: ALL MODES GREEN (plain/o2/asan/tsan + make all)

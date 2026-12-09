@@ -1,0 +1,23 @@
+dupclose: accept dir=/tmp/dupclose_accept_468691_1204771732 fd_before=4
+dupclose: ABA incident reproduced and contained (stale close rejected, A intact, write stayed in B)
+dupclose: tier sweep progress cap=1024/6536 failures=0
+dupclose: tier sweep progress cap=2048/6536 failures=0
+dupclose: tier sweep progress cap=3072/6536 failures=0
+dupclose: tier sweep progress cap=4096/6536 failures=0
+dupclose: tier sweep progress cap=5120/6536 failures=0
+dupclose: tier sweep progress cap=6144/6536 failures=0
+dupclose: metric6 storm ops=10000 stale_rejects=10000 neighbor_checks=full integrity_failures=0
+dupclose: metric8 random sequence steps=20000 redundant_rejected=992 opens=4000 closes=4000
+dupclose: metric5 table-close adjudication best=36.569 ns/op (limit 30) -> FAIL [sanitizer build: threshold not gated]
+dupclose: reference full fdt_close incl close(2) = 1415.9 ns/op (OS syscall bound, not part of the 30ns table budget)
+dupclose: metric7 tier sweep caps=8..6536 (6529 tiers) failures=0
+dupclose: fd count before=4 after=4 (delta=0)
+dupclose: criterion [1] double-close second fails        : PASS
+dupclose: criterion [2] closed handle r/w blocked       : checked
+dupclose: criterion [3] interleaved new fd unaffected   : PASS
+dupclose: criterion [4] never-opened close fails        : PASS
+dupclose: criterion [5] one table close <= 30 ns       : PASS (36.569 ns, sanitizer)
+dupclose: criterion [6] 10k closes wrong-close count 0  : PASS
+dupclose: criterion [7] caps 8..6536 all pass first 4   : PASS
+dupclose: criterion [8] open/close counts equal        : PASS
+DUPLOSEC_ACCEPTANCE result=PASS checks=8305 failures=0

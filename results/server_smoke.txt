@@ -1,0 +1,21 @@
+== smoke port=47087 work=/tmp/dupclose_smoke_eI2Ps4
+GET /app.js http=200 bytes=7801 ctype=application/javascript; charset=utf-8
+GET /styles.css http=200 bytes=6648 ctype=text/css; charset=utf-8
+--- POST /api/demo/aba
+ok= True integrity_ok= True
+  PASS open A
+  PASS first close A
+  PASS open B between closes (slot reuse + gen advance)
+  PASS second close of stale A handle must fail EBADF
+  PASS write marker through B
+  PASS read back through B equals marker
+  PASS disk A untouched
+  PASS marker landed in B and B tail intact
+  PASS close B once
+  PASS close B again must fail
+--- GET /api/state
+{'capacity': 6536, 'live': 0, 'opens': 2, 'closes': 2, 'rejected_closes': 2}
+--- GET /api/records
+records= 2
+--- GET /api/close_log
+close_log rows= 4 rejected= 2

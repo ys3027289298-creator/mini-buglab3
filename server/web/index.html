@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>描述符生命周期监控 · 代际保护表</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">fd</span>
+    <div>
+      <h1>文件描述符打开状态</h1>
+      <p class="sub">代际保护描述符表 · 第二次关闭必失败 · 槽位复用不误伤</p>
+    </div>
+  </div>
+  <div class="conn">
+    <span id="conn-dot" class="dot dot-ok"></span>
+    <span id="conn-text">已连接</span>
+    <label class="auto"><input type="checkbox" id="auto-refresh" checked> 3 秒自动刷新</label>
+    <button id="refresh-btn" class="btn btn-ghost">刷新</button>
+  </div>
+</header>
+
+<main>
+  <section class="cards" id="stats">
+    <div class="card"><div class="card-label">容量上限</div><div class="card-value" id="st-cap">–</div></div>
+    <div class="card card-live"><div class="card-label">当前打开</div><div class="card-value" id="st-live">–</div></div>
+    <div class="card"><div class="card-label">累计打开</div><div class="card-value" id="st-opens">–</div></div>
+    <div class="card"><div class="card-label">累计有效关闭</div><div class="card-value" id="st-closes">–</div></div>
+    <div class="card card-warn"><div class="card-label">被拒关闭（重复/非法）</div><div class="card-value" id="st-rejected">–</div></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>打开文件</h2>
+      <div class="open-form">
+        <input id="open-path" type="text" placeholder="文件绝对路径，例如 /tmp/demo/A.dat" class="input path-input">
+        <input id="open-owner" type="text" placeholder="属主（可选）" class="input owner-input">
+        <button id="open-btn" class="btn btn-primary">打开并登记</button>
+        <button id="demo-btn" class="btn btn-accent">复现双重关闭事故</button>
+      </div>
+    </div>
+    <div id="toast" class="toast" hidden></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>文件路径</th><th>属主</th><th>句柄</th><th>槽/代</th>
+            <th>状态</th><th>打开时间</th><th>关闭时间</th><th>读写 / 关闭</th>
+          </tr>
+        </thead>
+        <tbody id="rows">
+          <tr><td colspan="9" class="empty">加载中…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="grid-two">
+    <div class="panel">
+      <div class="panel-head"><h2>关闭记录（数据库 fd_close_log）</h2></div>
+      <div class="table-wrap log-wrap">
+        <table class="log-table">
+          <thead><tr><th>时间</th><th>句柄</th><th>结果</th><th>errno</th><th>说明</th></tr></thead>
+          <tbody id="log-rows"><tr><td colspan="5" class="empty">加载中…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>事故复现报告</h2></div>
+      <div id="demo-report" class="report"><p class="muted">点击“复现双重关闭事故”，服务端会按题目序列执行并把每一步落库。</p></div>
+      <pre id="read-out" class="read-out" hidden></pre>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <span>核心实现：src/dupclose.c（fdh_t = generation&lt;&lt;32 | slot）</span>
+  <span>持久化：SQLite fd_descriptor / fd_close_log</span>
+  <span>接口：/api/state · /api/open · /api/close · /api/read · /api/write</span>
+</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+built /home/ys/feedback/uidreczz28jSrwvcO9v/server/libdupclose.so
+run_demo: work=/tmp/dupclose_server_demo_YwpF89 port=45045 db=/tmp/dupclose_server_demo_YwpF89/data/fd_descriptors.db
+demo_client: target=http://127.0.0.1:45045 dir=/tmp/dupclose_server_demo_YwpF89/files db=/tmp/dupclose_server_demo_YwpF89/data/fd_descriptors.db
+  [PASS] health check
+  [PASS] open A via API handle=0x0000000100001988 slot=6536 gen=1
+  [PASS] first close A succeeds
+  [PASS] B reuses A slot=6536 and generation advances 1->2
+  [PASS] second close of A rejected over API: HTTP409 errno=9 Bad file descriptor
+  [PASS] read on closed A handle rejected EBADF
+  [PASS] write marker via B written=15
+  [PASS] read back via B: 'MARKER-WROTE-B ABCDE'
+  [PASS] disk A untouched after stale close
+  [PASS] marker landed in B and B tail intact (no cross-file damage)
+  [PASS] close never-opened handle rejected: Bad file descriptor
+  [PASS] close FDH_INVALID(0) rejected
+  [PASS] close B once succeeds
+  [PASS] double close B rejected
+  [PASS] /api/state live=0 opens=2 closes=2 rejected=4
+  [PASS] frontend index.html served
+  [PASS] DB fd_descriptor A row status=closed
+  [PASS] DB fd_descriptor B row status=closed
+  [PASS] DB fd_close_log rejected EBADF records=4 (>=4: A stale, ghost, invalid0, B double)
+  [PASS] DB fd_close_log accepted close records=2
+  --- fd_descriptor rows ---
+    {"path": "/tmp/dupclose_server_demo_YwpF89/files/A.dat", "status": "closed", "handle": 4294973832, "slot": 6536, "generation": 1, "close_errno": 0}
+    {"path": "/tmp/dupclose_server_demo_YwpF89/files/B.dat", "status": "closed", "handle": 8589941128, "slot": 6536, "generation": 2, "close_errno": 0}
+  --- fd_close_log: 6 rows, rejected=4, accepted=2 ---
+demo_client: steps=20 failures=0
+
+run_demo: server log (tail):
+[fd_server] 127.0.0.1 "GET /api/health HTTP/1.1" 200 -
+[fd_server] 127.0.0.1 "GET /api/health HTTP/1.1" 200 -
+[fd_server] 127.0.0.1 "POST /api/open HTTP/1.1" 200 -
+[fd_server] 127.0.0.1 "POST /api/close HTTP/1.1" 200 -
+[fd_server] 127.0.0.1 "POST /api/open HTTP/1.1" 200 -
+[fd_server] 127.0.0.1 "POST /api/close HTTP/1.1" 409 -
+[fd_server] 127.0.0.1 "POST /api/read HTTP/1.1" 409 -
+[fd_server] 127.0.0.1 "POST /api/write HTTP/1.1" 200 -
+[fd_server] 127.0.0.1 "POST /api/read HTTP/1.1" 200 -
+[fd_server] 127.0.0.1 "POST /api/close HTTP/1.1" 409 -
+[fd_server] 127.0.0.1 "POST /api/close HTTP/1.1" 409 -
+[fd_server] 127.0.0.1 "POST /api/close HTTP/1.1" 200 -
+[fd_server] 127.0.0.1 "POST /api/close HTTP/1.1" 409 -
+[fd_server] 127.0.0.1 "GET /api/state HTTP/1.1" 200 -
+[fd_server] 127.0.0.1 "GET / HTTP/1.1" 200 -
+run_demo: workdir kept at /tmp/dupclose_server_demo_YwpF89 (db=/tmp/dupclose_server_demo_YwpF89/data/fd_descriptors.db)

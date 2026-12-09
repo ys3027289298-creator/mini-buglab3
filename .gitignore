@@ -1,3 +1,6 @@
 build/
 *.o
 *.d
+server/libdupclose.so
+server/__pycache__/
+server/data/
