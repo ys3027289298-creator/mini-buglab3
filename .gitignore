@@ -1,3 +1,6 @@
 build/
 *.o
 *.d
+# 验收的构建产物与大体量原始字节流；四份 .txt 记录保留入库
+artifacts/verify/build/
+artifacts/verify/*.bin
