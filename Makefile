@@ -27,7 +27,13 @@ build/$(MODE)/test_%: tests/test_%.c $(OBJS) | build/$(MODE)
 	$(CC) $(CFLAGS) $< $(OBJS) $(LDFLAGS) -lpthread -o $@
 
 run: all
-	@for t in $(TESTS); do echo "== $$t"; ./$$t; echo "exit=$$?"; done
+	@# 本机 WSL2 内核下 ThreadSanitizer 直接运行会报
+	@# "unexpected memory mapping"，关闭 ASLR（setarch -R）即可。
+	@TSAN_PREFIX=""; \
+	if [ "$(MODE)" = "tsan" ] && command -v setarch >/dev/null 2>&1; then \
+	  TSAN_PREFIX="setarch $(shell uname -m) -R"; \
+	fi; \
+	for t in $(TESTS); do echo "== $$t"; $$TSAN_PREFIX ./$$t; echo "exit=$$?"; done
 
 clean:
 	rm -rf build

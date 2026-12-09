@@ -1,0 +1,36 @@
+=== key metrics (from this run's step logs) ===
+SWEEP_DONE nmax=300 failures=0 elapsed_ms=8996
+TIERS_DONE failures=0 rc=0
+LIFE_DONE iters=300 failures=0 worst_remove_sample_ns=32592 sanity_limit=200000000
+DELETE10K_RESULT n=2000 called_once=1514 called_zero=486 double_exec=0 rm_ok=2000 rm_second_fail=2000 call_notfound=486 elapsed_ms=1305 failures=0
+DELETE10K_PASS
+DBLRACE_RESULT n=2000 exactly_one_winner=2000 bad=0 failures=0
+DBLRACE_PASS
+STORM_RESULT seconds=4.0 cycles=10 callbacks_registered=20000 emit_rounds=95461 total_runs=282618 corrupt=0 failures=0
+STORM_PASS
+SWEEP_DONE nmax=200 failures=0 elapsed_ms=159
+TIERS_DONE failures=0 rc=0
+LIFE_DONE iters=100 failures=0 worst_remove_sample_ns=150048 sanity_limit=200000000
+DELETE10K_RESULT n=500 called_once=498 called_zero=2 double_exec=0 rm_ok=500 rm_second_fail=500 call_notfound=2 elapsed_ms=252 failures=0
+DELETE10K_PASS
+DBLRACE_RESULT n=500 exactly_one_winner=500 bad=0 failures=0
+DBLRACE_PASS
+STORM_RESULT seconds=3.0 cycles=80 callbacks_registered=80000 emit_rounds=34859 total_runs=1468276 corrupt=0 failures=0
+STORM_PASS
+E2E_RESTART_OK
+E2E_SMOKE_OK
+SWEEP_DONE nmax=10000 failures=0 elapsed_ms=6861
+TIERS_DONE failures=0 rc=0
+LIFE_DONE iters=2000 failures=0 worst_remove_sample_ns=25168 sanity_limit=200000000
+DELETE10K_RESULT n=10000 called_once=9860 called_zero=140 double_exec=0 rm_ok=10000 rm_second_fail=10000 call_notfound=140 elapsed_ms=1475 failures=0
+DELETE10K_PASS
+DBLRACE_RESULT n=10000 exactly_one_winner=10000 bad=0 failures=0
+DBLRACE_PASS
+STORM_RESULT seconds=8.0 cycles=749 callbacks_registered=7490000 emit_rounds=6211677 total_runs=98216102 corrupt=0 failures=0
+STORM_PASS
+LAT remove     n=10000  min=   20 p50=   30 p90=   30 p99=   180 max=   29722 mean=   35 ns
+LAT remove     n=10000  min=   20 p50=   30 p90=   30 p99=    40 max=    1190 mean=   26 ns
+LAT remove     n=10000  min=   20 p50=   30 p90=   30 p99=    40 max=  674386 mean=  104 ns
+LAT remove     n=10000  min=   20 p50=   30 p90=   30 p99=    40 max=  530686 mean=   80 ns
+LAT remove     n=10000  min=   20 p50=   30 p90=   30 p99=    40 max=  157591 mean=   61 ns
+LAT_PASS (gate median <= 40 ns)

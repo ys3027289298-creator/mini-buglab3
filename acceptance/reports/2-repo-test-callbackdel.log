@@ -1,0 +1,5 @@
+callbackdel: self callback ran (event=1), removed id=4294967297
+callbackdel: first emit dispatched 2 callbacks
+callbackdel: second remove of self id -> rc=-4 (expected NOTFOUND)
+callbackdel: reaped 2 retired entries
+callbackdel: all regression checks passed

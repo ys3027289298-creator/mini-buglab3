@@ -1,0 +1,13 @@
+== contract sweep: N=1..10000 every tier ==
+  sweep 1000/10000 failures=0 elapsed=0.04s
+  sweep 2000/10000 failures=0 elapsed=0.18s
+  sweep 3000/10000 failures=0 elapsed=0.51s
+  sweep 4000/10000 failures=0 elapsed=0.97s
+  sweep 5000/10000 failures=0 elapsed=1.57s
+  sweep 6000/10000 failures=0 elapsed=2.27s
+  sweep 7000/10000 failures=0 elapsed=3.19s
+  sweep 8000/10000 failures=0 elapsed=4.22s
+  sweep 9000/10000 failures=0 elapsed=5.46s
+  sweep 10000/10000 failures=0 elapsed=6.86s
+SWEEP_DONE nmax=10000 failures=0 elapsed_ms=6861
+CONTRACT_EXIT rc=0 failures=0

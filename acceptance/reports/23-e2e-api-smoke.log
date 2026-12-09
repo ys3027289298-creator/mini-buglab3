@@ -1,0 +1,27 @@
+== phase 1: register / event / delete / reap / frontend ==
+  [ok] GET /api/health 200
+  [ok] GET /api/callbacks returns list
+  [ok] register event.log -> 201 id=4294967297
+  [ok] register metric.count -> 201 id=4294967298
+  [ok] register audit.trace -> 201 id=4294967299
+  [ok] unknown handler rejected with 400 (got 400)
+  [ok] callback table has 3 rows (got 3)
+  [ok] row fields (handler/label, UTF-8) round-trip
+  [ok] all rows show active
+  [ok] event enqueued (queued=1)
+  [ok] event enqueued (queued=1)
+  [ok] all three callbacks received both events: runs={4294967297: 2, 4294967298: 2, 4294967299: 2}
+  [ok] stats accounting processed=2 completed=6
+  [ok] DELETE 4294967298 first time -> 200
+  [ok] DELETE same id second time -> 404 not_found (got 404 not_found)
+  [ok] deleted row shown as tombstone status=deleted
+  [ok] POST /api/reap reaped=1
+  [ok] after batch reap+compact table ids=[4294967297, 4294967299]
+  [ok] frontend index served with status panel and API wiring
+== phase 2: restart with same callback table ==
+  [ok] after restart active ids preserve 4294967297,4294967299; got [4294967297, 4294967299]
+  [ok] restored rows are active
+  [ok] persisted callback table contains restored ids
+  [ok] restored callbacks dispatched after restart: runs={4294967297: 1, 4294967299: 1}
+E2E_RESTART_OK
+E2E_SMOKE_OK

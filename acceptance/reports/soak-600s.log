@@ -1,0 +1,5 @@
+== stress emit-storm: 600.0s emitters=8 deleters=4 scale=10000 ==
+STORM_RESULT seconds=600.0 cycles=11230 callbacks_registered=112300000 emit_rounds=672384253 total_runs=2125868183 corrupt=0 failures=0
+STORM_PASS
+STRESS_EXIT mode=emit-storm rc=0 failures=0
+SOAK_EXIT=0

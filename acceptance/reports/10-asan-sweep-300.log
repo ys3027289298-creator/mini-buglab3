@@ -1,0 +1,3 @@
+== contract sweep: N=1..300 every tier ==
+SWEEP_DONE nmax=300 failures=0 elapsed_ms=8996
+CONTRACT_EXIT rc=0 failures=0

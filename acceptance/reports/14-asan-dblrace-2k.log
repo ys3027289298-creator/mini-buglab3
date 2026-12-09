@@ -1,0 +1,4 @@
+== stress dblrace: N=2000 concurrent double deletes ==
+DBLRACE_RESULT n=2000 exactly_one_winner=2000 bad=0 failures=0
+DBLRACE_PASS
+STRESS_EXIT mode=dblrace rc=0 failures=0

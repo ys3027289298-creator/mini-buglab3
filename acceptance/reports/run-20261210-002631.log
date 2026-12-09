@@ -1,0 +1,166 @@
+callbackdel acceptance —— root=/home/ys/feedback/uidreczz28jSrwvdZ85
+modes=plain fast=1 stamp=20261210-002631 cc=gcc
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+BUILD OK plain/cbs_contract
+BUILD OK plain/cbs_stress
+
+===== [1] plain-sweep =====
+CMD: /home/ys/feedback/uidreczz28jSrwvdZ85/acceptance/build/plain/cbs_contract sweep 1000
+== contract sweep: N=1..1000 every tier ==
+  sweep 1000/1000 failures=0 elapsed=0.06s
+SWEEP_DONE nmax=1000 failures=0 elapsed_ms=58
+CONTRACT_EXIT rc=0 failures=0
+RESULT PASS  plain-sweep
+
+===== [2] plain-tiers =====
+CMD: /home/ys/feedback/uidreczz28jSrwvdZ85/acceptance/build/plain/cbs_contract tiers --thread-max 256
+== contract tiers (thread_max=256) ==
+-- tier N=1 (threaded=1) --
+TIER_OK N=1 threaded=1 failures=0
+TIER_PASS size=1
+-- tier N=2 (threaded=2) --
+TIER_OK N=2 threaded=2 failures=0
+TIER_PASS size=2
+-- tier N=3 (threaded=3) --
+TIER_OK N=3 threaded=3 failures=0
+TIER_PASS size=3
+-- tier N=4 (threaded=4) --
+TIER_OK N=4 threaded=4 failures=0
+TIER_PASS size=4
+-- tier N=8 (threaded=8) --
+TIER_OK N=8 threaded=8 failures=0
+TIER_PASS size=8
+-- tier N=16 (threaded=16) --
+TIER_OK N=16 threaded=16 failures=0
+TIER_PASS size=16
+-- tier N=32 (threaded=32) --
+TIER_OK N=32 threaded=32 failures=0
+TIER_PASS size=32
+-- tier N=64 (threaded=64) --
+TIER_OK N=64 threaded=64 failures=0
+TIER_PASS size=64
+-- tier N=128 (threaded=128) --
+TIER_OK N=128 threaded=128 failures=0
+TIER_PASS size=128
+-- tier N=256 (threaded=256) --
+TIER_OK N=256 threaded=256 failures=0
+TIER_PASS size=256
+-- tier N=512 (threaded=256) --
+TIER_OK N=512 threaded=256 failures=0
+TIER_PASS size=512
+-- tier N=1024 (threaded=256) --
+TIER_OK N=1024 threaded=256 failures=0
+TIER_PASS size=1024
+-- tier N=2048 (threaded=256) --
+TIER_OK N=2048 threaded=256 failures=0
+TIER_PASS size=2048
+-- tier N=4096 (threaded=256) --
+TIER_OK N=4096 threaded=256 failures=0
+TIER_PASS size=4096
+-- tier N=8192 (threaded=256) --
+TIER_OK N=8192 threaded=256 failures=0
+TIER_PASS size=8192
+-- tier N=10000 (threaded=256) --
+TIER_OK N=10000 threaded=256 failures=0
+TIER_PASS size=10000
+TIERS_DONE failures=0 rc=0
+CONTRACT_EXIT rc=0 failures=0
+RESULT PASS  plain-tiers
+
+===== [3] plain-life =====
+CMD: /home/ys/feedback/uidreczz28jSrwvdZ85/acceptance/build/plain/cbs_contract life --iters 200
+== life: 200 delete-while-in-flight iterations ==
+LIFE_DONE iters=200 failures=0 max_remove_sample_ns=24881
+CONTRACT_EXIT rc=0 failures=0
+RESULT PASS  plain-life
+
+===== [4] plain-delete10k =====
+CMD: /home/ys/feedback/uidreczz28jSrwvdZ85/acceptance/build/plain/cbs_stress delete10k --scale 1000 --work 8
+== stress delete10k: N=1000 work=8 ==
+  episodes 1000/1000 double=0 failures=0
+DELETE10K_RESULT n=1000 called_once=980 called_zero=20 double_exec=0 rm_ok=1000 rm_second_fail=1000 call_notfound=20 elapsed_ms=199 failures=0
+DELETE10K_PASS
+STRESS_EXIT mode=delete10k rc=0 failures=0
+RESULT PASS  plain-delete10k
+
+===== [5] plain-dblrace =====
+CMD: /home/ys/feedback/uidreczz28jSrwvdZ85/acceptance/build/plain/cbs_stress dblrace --scale 1000
+== stress dblrace: N=1000 concurrent double deletes ==
+DBLRACE_RESULT n=1000 exactly_one_winner=1000 bad=0 failures=0
+DBLRACE_PASS
+STRESS_EXIT mode=dblrace rc=0 failures=0
+RESULT PASS  plain-dblrace
+
+===== [6] plain-storm =====
+CMD: /home/ys/feedback/uidreczz28jSrwvdZ85/acceptance/build/plain/cbs_stress emit-storm --seconds 3 --emitters 4 --deleters 2 --scale 1000
+== stress emit-storm: 3.0s emitters=4 deleters=2 scale=1000 ==
+STORM_RESULT seconds=3.0 cycles=3099 callbacks_registered=3099000 emit_rounds=4826039 total_runs=37668756 corrupt=0 failures=0
+STORM_PASS
+STRESS_EXIT mode=emit-storm rc=0 failures=0
+RESULT PASS  plain-storm
+
+===== [7] plain-lat =====
+CMD: /home/ys/feedback/uidreczz28jSrwvdZ85/acceptance/build/plain/cbs_stress lat --scale 2000 --trials 3
+== latency cbs_remove: N=2000 trials=3 gate p50<=40ns ==
+LAT remove     n=2000   min=   20 p50=   30 p90=   30 p99=    50 max=     250 mean=   27 ns
+LATGATE trial=0 p50=30 gate=40 PASS
+LAT remove     n=2000   min=   20 p50=   20 p90=   30 p99=    30 max=     250 mean=   25 ns
+LATGATE trial=1 p50=20 gate=40 PASS
+LAT remove     n=2000   min=   20 p50=   30 p90=   30 p99=    50 max=     190 mean=   27 ns
+LATGATE trial=2 p50=30 gate=40 PASS
+LAT_PASS (gate median <= 40 ns)
+STRESS_EXIT mode=lat rc=0 failures=0
+RESULT PASS  plain-lat
+
+===== [8] app-build =====
+CMD: make -C /home/ys/feedback/uidreczz28jSrwvdZ85/app
+make: Entering directory '/home/ys/feedback/uidreczz28jSrwvdZ85/app'
+make: Nothing to be done for 'all'.
+make: Leaving directory '/home/ys/feedback/uidreczz28jSrwvdZ85/app'
+RESULT PASS  app-build
+
+===== [9] e2e-api-smoke =====
+CMD: python3 /home/ys/feedback/uidreczz28jSrwvdZ85/tools/api_smoke.py
+== phase 1: register / event / delete / reap / frontend ==
+  [ok] GET /api/health 200
+  [ok] GET /api/callbacks returns list
+  [ok] register event.log -> 201 id=4294967297
+  [ok] register metric.count -> 201 id=4294967298
+  [ok] register audit.trace -> 201 id=4294967299
+  [ok] unknown handler rejected with 400 (got 400)
+  [ok] callback table has 3 rows (got 3)
+  [ok] row fields (handler/label, UTF-8) round-trip
+  [ok] all rows show active
+  [ok] event enqueued (queued=1)
+  [ok] event enqueued (queued=1)
+  [ok] all three callbacks received both events: runs={4294967297: 2, 4294967298: 2, 4294967299: 2}
+  [ok] stats accounting processed=2 completed=6
+  [ok] DELETE 4294967298 first time -> 200
+  [ok] DELETE same id second time -> 404 not_found (got 404 not_found)
+  [ok] deleted row shown as tombstone status=deleted
+  [ok] POST /api/reap reaped=1
+  [ok] after batch reap+compact table ids=[4294967297, 4294967299]
+  [ok] frontend index served with status panel and API wiring
+== phase 2: restart with same callback table ==
+  [ok] after restart active ids preserve 4294967297,4294967299; got [4294967297, 4294967299]
+  [ok] restored rows are active
+  [ok] persisted callback table contains restored ids
+  [ok] restored callbacks dispatched after restart: runs={4294967297: 1, 4294967299: 1}
+E2E_RESTART_OK
+E2E_SMOKE_OK
+RESULT PASS  e2e-api-smoke
+
+================ acceptance summary ================
+PASS plain-sweep
+PASS plain-tiers
+PASS plain-life
+PASS plain-delete10k
+PASS plain-dblrace
+PASS plain-storm
+PASS plain-lat
+PASS app-build
+PASS e2e-api-smoke
+master log: acceptance/reports/run-20261210-002631.log
+latest:     acceptance/reports/latest.log
+metrics:    acceptance/reports/key-metrics.txt
+ACCEPTANCE_ALL_PASS

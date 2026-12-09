@@ -1,0 +1,51 @@
+== contract tiers (thread_max=10000) ==
+-- tier N=1 (threaded=1) --
+TIER_OK N=1 threaded=1 failures=0
+TIER_PASS size=1
+-- tier N=2 (threaded=2) --
+TIER_OK N=2 threaded=2 failures=0
+TIER_PASS size=2
+-- tier N=3 (threaded=3) --
+TIER_OK N=3 threaded=3 failures=0
+TIER_PASS size=3
+-- tier N=4 (threaded=4) --
+TIER_OK N=4 threaded=4 failures=0
+TIER_PASS size=4
+-- tier N=8 (threaded=8) --
+TIER_OK N=8 threaded=8 failures=0
+TIER_PASS size=8
+-- tier N=16 (threaded=16) --
+TIER_OK N=16 threaded=16 failures=0
+TIER_PASS size=16
+-- tier N=32 (threaded=32) --
+TIER_OK N=32 threaded=32 failures=0
+TIER_PASS size=32
+-- tier N=64 (threaded=64) --
+TIER_OK N=64 threaded=64 failures=0
+TIER_PASS size=64
+-- tier N=128 (threaded=128) --
+TIER_OK N=128 threaded=128 failures=0
+TIER_PASS size=128
+-- tier N=256 (threaded=256) --
+TIER_OK N=256 threaded=256 failures=0
+TIER_PASS size=256
+-- tier N=512 (threaded=512) --
+TIER_OK N=512 threaded=512 failures=0
+TIER_PASS size=512
+-- tier N=1024 (threaded=1024) --
+TIER_OK N=1024 threaded=1024 failures=0
+TIER_PASS size=1024
+-- tier N=2048 (threaded=2048) --
+TIER_OK N=2048 threaded=2048 failures=0
+TIER_PASS size=2048
+-- tier N=4096 (threaded=4096) --
+TIER_OK N=4096 threaded=4096 failures=0
+TIER_PASS size=4096
+-- tier N=8192 (threaded=8192) --
+TIER_OK N=8192 threaded=8192 failures=0
+TIER_PASS size=8192
+-- tier N=10000 (threaded=10000) --
+TIER_OK N=10000 threaded=10000 failures=0
+TIER_PASS size=10000
+TIERS_DONE failures=0 rc=0
+CONTRACT_EXIT rc=0 failures=0

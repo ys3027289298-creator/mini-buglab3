@@ -1,0 +1,13 @@
+== latency cbs_remove: N=10000 trials=5 gate p50<=40ns ==
+LAT remove     n=10000  min=   20 p50=   30 p90=   30 p99=   180 max=   29722 mean=   35 ns
+LATGATE trial=0 p50=30 gate=40 PASS
+LAT remove     n=10000  min=   20 p50=   30 p90=   30 p99=    40 max=    1190 mean=   26 ns
+LATGATE trial=1 p50=30 gate=40 PASS
+LAT remove     n=10000  min=   20 p50=   30 p90=   30 p99=    40 max=  674386 mean=  104 ns
+LATGATE trial=2 p50=30 gate=40 PASS
+LAT remove     n=10000  min=   20 p50=   30 p90=   30 p99=    40 max=  530686 mean=   80 ns
+LATGATE trial=3 p50=30 gate=40 PASS
+LAT remove     n=10000  min=   20 p50=   30 p90=   30 p99=    40 max=  157591 mean=   61 ns
+LATGATE trial=4 p50=30 gate=40 PASS
+LAT_PASS (gate median <= 40 ns)
+STRESS_EXIT mode=lat rc=0 failures=0

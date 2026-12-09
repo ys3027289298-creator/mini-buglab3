@@ -1,0 +1,6 @@
+== stress delete10k: N=2000 work=4 ==
+  episodes 1000/2000 double=0 failures=0
+  episodes 2000/2000 double=0 failures=0
+DELETE10K_RESULT n=2000 called_once=1514 called_zero=486 double_exec=0 rm_ok=2000 rm_second_fail=2000 call_notfound=486 elapsed_ms=1305 failures=0
+DELETE10K_PASS
+STRESS_EXIT mode=delete10k rc=0 failures=0

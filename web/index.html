@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>回调注册表 · 状态面板</title>
+<style>
+  :root {
+    --bg: #0f1420;
+    --panel: #182033;
+    --panel-2: #1f2a44;
+    --line: #2c3a5c;
+    --text: #e8edf7;
+    --muted: #9aa7c7;
+    --accent: #5b8cff;
+    --accent-2: #38d39f;
+    --warn: #f5a524;
+    --danger: #f4556a;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(1200px 600px at 80% -10%, #1b2745 0%, var(--bg) 55%);
+    color: var(--text);
+    font: 14px/1.55 -apple-system, "Segoe UI", "PingFang SC",
+          "Microsoft YaHei", sans-serif;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 22px 60px; }
+  header.top { display: flex; align-items: flex-end; justify-content: space-between;
+               gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+  h1 { font-size: 22px; margin: 0 0 6px; letter-spacing: .5px; }
+  .sub { color: var(--muted); font-size: 13px; }
+  .pulse { display: inline-flex; align-items: center; gap: 7px; color: var(--muted);
+           font-size: 12.5px; font-family: var(--mono); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent-2);
+         box-shadow: 0 0 0 0 rgba(56,211,159,.55); animation: pulse 1.8s infinite; }
+  @keyframes pulse {
+    70% { box-shadow: 0 0 0 8px rgba(56,211,159,0); }
+    100% { box-shadow: 0 0 0 0 rgba(56,211,159,0); }
+  }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+           gap: 12px; margin-bottom: 18px; }
+  .card { background: linear-gradient(180deg, var(--panel-2), var(--panel));
+          border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .card .k { color: var(--muted); font-size: 12.5px; }
+  .card .v { font: 600 26px/1.2 var(--mono); margin-top: 6px; }
+  .card .v.small { font-size: 18px; }
+  .panel { background: var(--panel); border: 1px solid var(--line);
+           border-radius: 14px; overflow: hidden; margin-bottom: 18px; }
+  .panel h2 { font-size: 15px; margin: 0; padding: 14px 18px;
+              border-bottom: 1px solid var(--line); font-weight: 600; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 18px;
+             border-bottom: 1px solid var(--line); align-items: center; }
+  select, input {
+    background: var(--bg); color: var(--text); border: 1px solid var(--line);
+    border-radius: 8px; padding: 8px 10px; font-size: 13.5px; outline: none;
+  }
+  select:focus, input:focus { border-color: var(--accent); }
+  input[type=text] { min-width: 180px; }
+  input[type=number] { width: 96px; }
+  button {
+    cursor: pointer; border: 1px solid var(--line); background: var(--panel-2);
+    color: var(--text); border-radius: 8px; padding: 8px 14px; font-size: 13.5px;
+    transition: transform .05s ease, background .15s ease, border-color .15s;
+  }
+  button:hover { border-color: var(--accent); }
+  button:active { transform: translateY(1px); }
+  button.primary { background: var(--accent); border-color: var(--accent);
+                    color: #0b1020; font-weight: 600; }
+  button.ok { background: rgba(56,211,159,.14); border-color: rgba(56,211,159,.5);
+              color: var(--accent-2); }
+  button.danger { background: rgba(244,85,106,.12); border-color: rgba(244,85,106,.45);
+                  color: var(--danger); padding: 5px 10px; font-size: 12.5px; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 11px 18px; border-bottom: 1px solid var(--line);
+           font-size: 13.5px; vertical-align: middle; }
+  th { color: var(--muted); font-weight: 500; font-size: 12.5px;
+       background: rgba(255,255,255,.02); }
+  tr:last-child td { border-bottom: none; }
+  td.mono, .mono { font-family: var(--mono); font-size: 12.5px; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px;
+           border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .badge.active { background: rgba(56,211,159,.13); color: var(--accent-2);
+                 border: 1px solid rgba(56,211,159,.4); }
+  .badge.deleted { background: rgba(245,165,36,.13); color: var(--warn);
+                   border: 1px solid rgba(245,165,36,.4); }
+  .empty { padding: 34px; text-align: center; color: var(--muted); }
+  .toast { position: fixed; right: 22px; bottom: 22px; max-width: 420px;
+           background: var(--panel-2); border: 1px solid var(--line);
+           border-left: 4px solid var(--accent); border-radius: 10px;
+           padding: 12px 16px; box-shadow: 0 18px 50px rgba(0,0,0,.45);
+           opacity: 0; transform: translateY(10px); pointer-events: none;
+           transition: opacity .2s, transform .2s; z-index: 10; }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.err { border-left-color: var(--danger); }
+  .toast.ok { border-left-color: var(--accent-2); }
+  .foot { color: var(--muted); font-size: 12px; margin-top: 10px; }
+  code { font-family: var(--mono); background: rgba(255,255,255,.06);
+         padding: 1px 5px; border-radius: 5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1 id="app-title">回调注册表 · 状态面板</h1>
+      <div class="sub">服务端事件路径 · 回调表落库 <code>callbacks.jsonl</code> ·
+        删除即摘表，在飞调用跑完后由定时批处理回收</div>
+    </div>
+    <div class="pulse"><span class="dot"></span><span id="poll-state">轮询中 1s</span></div>
+  </header>
+
+  <section class="cards" id="cards"></section>
+
+  <section class="panel">
+    <h2>注册与事件操作</h2>
+    <div class="toolbar">
+      <select id="handler">
+        <option value="event.log">event.log（事件日志）</option>
+        <option value="metric.count">metric.count（计数指标）</option>
+        <option value="audit.trace">audit.trace（审计追踪）</option>
+      </select>
+      <input type="text" id="label" placeholder="回调标签，例如：订单支付事件" maxlength="120">
+      <button class="primary" id="btn-add">注册回调</button>
+      <span style="width:1px;height:24px;background:var(--line)"></span>
+      <input type="number" id="event-id" value="1" min="0" max="2147483647">
+      <button id="btn-fire">触发事件广播</button>
+      <button class="ok" id="btn-reap">立即批量回收</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>回调列表（按接口实时状态）</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th><th>处理器</th><th>标签</th><th>状态</th>
+          <th>调用次数</th><th>操作</th>
+        </tr>
+      </thead>
+      <tbody id="rows">
+        <tr><td colspan="6" class="empty">加载中…</td></tr>
+      </tbody>
+    </table>
+  </section>
+  <div class="foot">
+    对已删除回调再次调用删除接口会得到 <code>404 not_found</code>
+    （契约：删两次，第二次必须失败）。页面每秒刷新；删除后该行保留为
+    “已删除”墓碑，回收批次完成并压缩回调表后消失。
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let toastTimer = null;
+function toast(msg, kind) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + (kind || '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = 'toast'; }, 4200);
+}
+
+async function api(path, opts) {
+  const res = await fetch(path, Object.assign({
+    headers: {'Content-Type': 'application/json'},
+  }, opts));
+  let data = null;
+  try { data = await res.json(); } catch (e) { data = {}; }
+  if (!res.ok || data.ok === false) {
+    const err = new Error(data.message || data.error || ('HTTP ' + res.status));
+    err.status = res.status;
+    err.data = data;
+    throw err;
+  }
+  return data;
+}
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g,
+    (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function renderCards(st) {
+  const cards = [
+    ['回调表行数', st.callbacks_total_rows],
+    ['活跃', st.active],
+    ['待回收', st.queued_reap],
+    ['正在执行', st.inflight],
+    ['累计完成', st.completed],
+    ['累计回收', st.reclaimed],
+    ['事件队列', st.event_queue + ' / 已处理 ' + st.events_processed, 'small'],
+  ];
+  $('cards').innerHTML = cards.map(([k, v, cls]) =>
+    `<div class="card"><div class="k">${esc(k)}</div>
+     <div class="v ${cls || ''}">${esc(v)}</div></div>`).join('');
+}
+
+function renderRows(list) {
+  const tb = $('rows');
+  if (!list.length) {
+    tb.innerHTML = '<tr><td colspan="6" class="empty">回调表为空，先在上方注册一个回调</td></tr>';
+    return;
+  }
+  tb.innerHTML = list.map((c) => {
+    const badge = c.status === 'active'
+      ? '<span class="badge active">● 活跃</span>'
+      : '<span class="badge deleted">● 已删除</span>';
+    const delBtn = c.status === 'active'
+      ? `<button class="danger" data-del="${c.id}">删除</button>`
+      : '<span class="mono" style="color:var(--muted)">墓碑</span>';
+    return `<tr>
+      <td class="mono">${esc(c.id)}</td>
+      <td class="mono">${esc(c.handler)}</td>
+      <td>${esc(c.label || '（无标签）')}</td>
+      <td>${badge}</td>
+      <td class="mono">${esc(c.runs)}</td>
+      <td>${delBtn}</td>
+    </tr>`;
+  }).join('');
+  tb.querySelectorAll('[data-del]').forEach((btn) => {
+    btn.addEventListener('click', () => deleteCallback(btn.getAttribute('data-del')));
+  });
+}
+
+async function refresh() {
+  try {
+    const [st, list] = await Promise.all([
+      api('/api/stats'), api('/api/callbacks'),
+    ]);
+    renderCards(st);
+    renderRows(list.callbacks || []);
+    $('poll-state').textContent = '已连接 · ' + new Date().toLocaleTimeString();
+  } catch (e) {
+    $('poll-state').textContent = '连接失败：' + e.message;
+  }
+}
+
+async function addCallback() {
+  const handler = $('handler').value;
+  const label = $('label').value.trim();
+  $('btn-add').disabled = true;
+  try {
+    const r = await api('/api/callbacks', {method: 'POST',
+      body: JSON.stringify({handler, label})});
+    toast(`已注册回调 id=${r.id}（${handler}）`, 'ok');
+    $('label').value = '';
+    await refresh();
+  } catch (e) {
+    toast('注册失败：' + e.message, 'err');
+  } finally {
+    $('btn-add').disabled = false;
+  }
+}
+
+async function fireEvents() {
+  const ev = Number($('event-id').value || 0);
+  try {
+    const r = await api('/api/events', {method: 'POST', body: JSON.stringify({event: ev})});
+    toast(`事件 ${ev} 已入队（队列深度 ${r.queued}），worker 正在广播`, 'ok');
+    setTimeout(refresh, 350);
+    setTimeout(refresh, 900);
+  } catch (e) {
+    toast('触发失败：' + e.message, 'err');
+  }
+}
+
+async function reapNow() {
+  try {
+    const r = await api('/api/reap', {method: 'POST'});
+    toast(`批量回收完成，本批释放 ${r.reaped} 个上下文`, 'ok');
+    await refresh();
+  } catch (e) {
+    toast('回收失败：' + e.message, 'err');
+  }
+}
+
+async function deleteCallback(id) {
+  try {
+    await api('/api/callbacks/' + id, {method: 'DELETE'});
+    toast(`回调 ${id} 已删除：之后不会再被调用`, 'ok');
+    await refresh();
+  } catch (e) {
+    if (e.status === 404) {
+      toast(`删除失败（404）：回调 ${id} 不存在或已删除——第二次删除被拒绝`, 'err');
+    } else {
+      toast('删除失败：' + e.message, 'err');
+    }
+    await refresh();
+  }
+}
+
+$('btn-add').addEventListener('click', addCallback);
+$('btn-fire').addEventListener('click', fireEvents);
+$('btn-reap').addEventListener('click', reapNow);
+$('label').addEventListener('keydown', (e) => { if (e.key === 'Enter') addCallback(); });
+refresh();
+setInterval(refresh, 1000);
+</script>
+</body>
+</html>

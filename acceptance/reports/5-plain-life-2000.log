@@ -1,0 +1,3 @@
+== life: 2000 delete-while-in-flight iterations (remove sanity limit 200000000 ns) ==
+LIFE_DONE iters=2000 failures=0 worst_remove_sample_ns=25168 sanity_limit=200000000
+CONTRACT_EXIT rc=0 failures=0

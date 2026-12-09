@@ -1,0 +1,410 @@
+callbackdel acceptance —— root=/home/ys/feedback/uidreczz28jSrwvdZ85
+modes=plain asan tsan fast=0 stamp=20261210-003149 cc=gcc
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+
+===== [1] make-plain-all =====
+CMD: make -C /home/ys/feedback/uidreczz28jSrwvdZ85 MODE=plain all
+make: Entering directory '/home/ys/feedback/uidreczz28jSrwvdZ85'
+make: Nothing to be done for 'all'.
+make: Leaving directory '/home/ys/feedback/uidreczz28jSrwvdZ85'
+RESULT PASS  make-plain-all
+
+===== [2] repo-test-callbackdel =====
+CMD: /home/ys/feedback/uidreczz28jSrwvdZ85/build/plain/test_callbackdel
+callbackdel: self callback ran (event=1), removed id=4294967297
+callbackdel: first emit dispatched 2 callbacks
+callbackdel: second remove of self id -> rc=-4 (expected NOTFOUND)
+callbackdel: reaped 2 retired entries
+callbackdel: all regression checks passed
+RESULT PASS  repo-test-callbackdel
+BUILD OK plain/cbs_contract
+BUILD OK plain/cbs_stress
+BUILD OK asan/cbs_contract
+BUILD OK asan/cbs_stress
+BUILD OK tsan/cbs_contract
+BUILD OK tsan/cbs_stress
+
+===== [3] plain-sweep-n1-10000 =====
+CMD: /home/ys/feedback/uidreczz28jSrwvdZ85/acceptance/build/plain/cbs_contract sweep 10000
+== contract sweep: N=1..10000 every tier ==
+  sweep 1000/10000 failures=0 elapsed=0.04s
+  sweep 2000/10000 failures=0 elapsed=0.18s
+  sweep 3000/10000 failures=0 elapsed=0.51s
+  sweep 4000/10000 failures=0 elapsed=0.97s
+  sweep 5000/10000 failures=0 elapsed=1.57s
+  sweep 6000/10000 failures=0 elapsed=2.27s
+  sweep 7000/10000 failures=0 elapsed=3.19s
+  sweep 8000/10000 failures=0 elapsed=4.22s
+  sweep 9000/10000 failures=0 elapsed=5.46s
+  sweep 10000/10000 failures=0 elapsed=6.86s
+SWEEP_DONE nmax=10000 failures=0 elapsed_ms=6861
+CONTRACT_EXIT rc=0 failures=0
+RESULT PASS  plain-sweep-n1-10000
+
+===== [4] plain-tiers-full =====
+CMD: /home/ys/feedback/uidreczz28jSrwvdZ85/acceptance/build/plain/cbs_contract tiers --thread-max 10000
+== contract tiers (thread_max=10000) ==
+-- tier N=1 (threaded=1) --
+TIER_OK N=1 threaded=1 failures=0
+TIER_PASS size=1
+-- tier N=2 (threaded=2) --
+TIER_OK N=2 threaded=2 failures=0
+TIER_PASS size=2
+-- tier N=3 (threaded=3) --
+TIER_OK N=3 threaded=3 failures=0
+TIER_PASS size=3
+-- tier N=4 (threaded=4) --
+TIER_OK N=4 threaded=4 failures=0
+TIER_PASS size=4
+-- tier N=8 (threaded=8) --
+TIER_OK N=8 threaded=8 failures=0
+TIER_PASS size=8
+-- tier N=16 (threaded=16) --
+TIER_OK N=16 threaded=16 failures=0
+TIER_PASS size=16
+-- tier N=32 (threaded=32) --
+TIER_OK N=32 threaded=32 failures=0
+TIER_PASS size=32
+-- tier N=64 (threaded=64) --
+TIER_OK N=64 threaded=64 failures=0
+TIER_PASS size=64
+-- tier N=128 (threaded=128) --
+TIER_OK N=128 threaded=128 failures=0
+TIER_PASS size=128
+-- tier N=256 (threaded=256) --
+TIER_OK N=256 threaded=256 failures=0
+TIER_PASS size=256
+-- tier N=512 (threaded=512) --
+TIER_OK N=512 threaded=512 failures=0
+TIER_PASS size=512
+-- tier N=1024 (threaded=1024) --
+TIER_OK N=1024 threaded=1024 failures=0
+TIER_PASS size=1024
+-- tier N=2048 (threaded=2048) --
+TIER_OK N=2048 threaded=2048 failures=0
+TIER_PASS size=2048
+-- tier N=4096 (threaded=4096) --
+TIER_OK N=4096 threaded=4096 failures=0
+TIER_PASS size=4096
+-- tier N=8192 (threaded=8192) --
+TIER_OK N=8192 threaded=8192 failures=0
+TIER_PASS size=8192
+-- tier N=10000 (threaded=10000) --
+TIER_OK N=10000 threaded=10000 failures=0
+TIER_PASS size=10000
+TIERS_DONE failures=0 rc=0
+CONTRACT_EXIT rc=0 failures=0
+RESULT PASS  plain-tiers-full
+
+===== [5] plain-life-2000 =====
+CMD: /home/ys/feedback/uidreczz28jSrwvdZ85/acceptance/build/plain/cbs_contract life --iters 2000
+== life: 2000 delete-while-in-flight iterations (remove sanity limit 200000000 ns) ==
+LIFE_DONE iters=2000 failures=0 worst_remove_sample_ns=25168 sanity_limit=200000000
+CONTRACT_EXIT rc=0 failures=0
+RESULT PASS  plain-life-2000
+
+===== [6] plain-delete10k-10000 =====
+CMD: /home/ys/feedback/uidreczz28jSrwvdZ85/acceptance/build/plain/cbs_stress delete10k --scale 10000 --work 16
+== stress delete10k: N=10000 work=16 ==
+  episodes 1000/10000 double=0 failures=0
+  episodes 2000/10000 double=0 failures=0
+  episodes 3000/10000 double=0 failures=0
+  episodes 4000/10000 double=0 failures=0
+  episodes 5000/10000 double=0 failures=0
+  episodes 6000/10000 double=0 failures=0
+  episodes 7000/10000 double=0 failures=0
+  episodes 8000/10000 double=0 failures=0
+  episodes 9000/10000 double=0 failures=0
+  episodes 10000/10000 double=0 failures=0
+DELETE10K_RESULT n=10000 called_once=9860 called_zero=140 double_exec=0 rm_ok=10000 rm_second_fail=10000 call_notfound=140 elapsed_ms=1475 failures=0
+DELETE10K_PASS
+STRESS_EXIT mode=delete10k rc=0 failures=0
+RESULT PASS  plain-delete10k-10000
+
+===== [7] plain-dblrace-10000 =====
+CMD: /home/ys/feedback/uidreczz28jSrwvdZ85/acceptance/build/plain/cbs_stress dblrace --scale 10000
+== stress dblrace: N=10000 concurrent double deletes ==
+DBLRACE_RESULT n=10000 exactly_one_winner=10000 bad=0 failures=0
+DBLRACE_PASS
+STRESS_EXIT mode=dblrace rc=0 failures=0
+RESULT PASS  plain-dblrace-10000
+
+===== [8] plain-emit-storm-8s =====
+CMD: /home/ys/feedback/uidreczz28jSrwvdZ85/acceptance/build/plain/cbs_stress emit-storm --seconds 8 --emitters 8 --deleters 4 --scale 10000
+== stress emit-storm: 8.0s emitters=8 deleters=4 scale=10000 ==
+STORM_RESULT seconds=8.0 cycles=749 callbacks_registered=7490000 emit_rounds=6211677 total_runs=98216102 corrupt=0 failures=0
+STORM_PASS
+STRESS_EXIT mode=emit-storm rc=0 failures=0
+RESULT PASS  plain-emit-storm-8s
+
+===== [9] plain-lat-10k =====
+CMD: /home/ys/feedback/uidreczz28jSrwvdZ85/acceptance/build/plain/cbs_stress lat --scale 10000 --trials 5
+== latency cbs_remove: N=10000 trials=5 gate p50<=40ns ==
+LAT remove     n=10000  min=   20 p50=   30 p90=   30 p99=   180 max=   29722 mean=   35 ns
+LATGATE trial=0 p50=30 gate=40 PASS
+LAT remove     n=10000  min=   20 p50=   30 p90=   30 p99=    40 max=    1190 mean=   26 ns
+LATGATE trial=1 p50=30 gate=40 PASS
+LAT remove     n=10000  min=   20 p50=   30 p90=   30 p99=    40 max=  674386 mean=  104 ns
+LATGATE trial=2 p50=30 gate=40 PASS
+LAT remove     n=10000  min=   20 p50=   30 p90=   30 p99=    40 max=  530686 mean=   80 ns
+LATGATE trial=3 p50=30 gate=40 PASS
+LAT remove     n=10000  min=   20 p50=   30 p90=   30 p99=    40 max=  157591 mean=   61 ns
+LATGATE trial=4 p50=30 gate=40 PASS
+LAT_PASS (gate median <= 40 ns)
+STRESS_EXIT mode=lat rc=0 failures=0
+RESULT PASS  plain-lat-10k
+
+===== [10] asan-sweep-300 =====
+CMD: /home/ys/feedback/uidreczz28jSrwvdZ85/acceptance/build/asan/cbs_contract sweep 300
+== contract sweep: N=1..300 every tier ==
+SWEEP_DONE nmax=300 failures=0 elapsed_ms=8996
+CONTRACT_EXIT rc=0 failures=0
+RESULT PASS  asan-sweep-300
+
+===== [11] asan-tiers-256 =====
+CMD: /home/ys/feedback/uidreczz28jSrwvdZ85/acceptance/build/asan/cbs_contract tiers --thread-max 256
+== contract tiers (thread_max=256) ==
+-- tier N=1 (threaded=1) --
+TIER_OK N=1 threaded=1 failures=0
+TIER_PASS size=1
+-- tier N=2 (threaded=2) --
+TIER_OK N=2 threaded=2 failures=0
+TIER_PASS size=2
+-- tier N=3 (threaded=3) --
+TIER_OK N=3 threaded=3 failures=0
+TIER_PASS size=3
+-- tier N=4 (threaded=4) --
+TIER_OK N=4 threaded=4 failures=0
+TIER_PASS size=4
+-- tier N=8 (threaded=8) --
+TIER_OK N=8 threaded=8 failures=0
+TIER_PASS size=8
+-- tier N=16 (threaded=16) --
+TIER_OK N=16 threaded=16 failures=0
+TIER_PASS size=16
+-- tier N=32 (threaded=32) --
+TIER_OK N=32 threaded=32 failures=0
+TIER_PASS size=32
+-- tier N=64 (threaded=64) --
+TIER_OK N=64 threaded=64 failures=0
+TIER_PASS size=64
+-- tier N=128 (threaded=128) --
+TIER_OK N=128 threaded=128 failures=0
+TIER_PASS size=128
+-- tier N=256 (threaded=256) --
+TIER_OK N=256 threaded=256 failures=0
+TIER_PASS size=256
+-- tier N=512 (threaded=256) --
+TIER_OK N=512 threaded=256 failures=0
+TIER_PASS size=512
+-- tier N=1024 (threaded=256) --
+TIER_OK N=1024 threaded=256 failures=0
+TIER_PASS size=1024
+-- tier N=2048 (threaded=256) --
+TIER_OK N=2048 threaded=256 failures=0
+TIER_PASS size=2048
+-- tier N=4096 (threaded=256) --
+TIER_OK N=4096 threaded=256 failures=0
+TIER_PASS size=4096
+-- tier N=8192 (threaded=256) --
+TIER_OK N=8192 threaded=256 failures=0
+TIER_PASS size=8192
+-- tier N=10000 (threaded=256) --
+TIER_OK N=10000 threaded=256 failures=0
+TIER_PASS size=10000
+TIERS_DONE failures=0 rc=0
+CONTRACT_EXIT rc=0 failures=0
+RESULT PASS  asan-tiers-256
+
+===== [12] asan-life-300 =====
+CMD: /home/ys/feedback/uidreczz28jSrwvdZ85/acceptance/build/asan/cbs_contract life --iters 300
+== life: 300 delete-while-in-flight iterations (remove sanity limit 200000000 ns) ==
+LIFE_DONE iters=300 failures=0 worst_remove_sample_ns=32592 sanity_limit=200000000
+CONTRACT_EXIT rc=0 failures=0
+RESULT PASS  asan-life-300
+
+===== [13] asan-delete10k-2k =====
+CMD: /home/ys/feedback/uidreczz28jSrwvdZ85/acceptance/build/asan/cbs_stress delete10k --scale 2000 --work 4
+== stress delete10k: N=2000 work=4 ==
+  episodes 1000/2000 double=0 failures=0
+  episodes 2000/2000 double=0 failures=0
+DELETE10K_RESULT n=2000 called_once=1514 called_zero=486 double_exec=0 rm_ok=2000 rm_second_fail=2000 call_notfound=486 elapsed_ms=1305 failures=0
+DELETE10K_PASS
+STRESS_EXIT mode=delete10k rc=0 failures=0
+RESULT PASS  asan-delete10k-2k
+
+===== [14] asan-dblrace-2k =====
+CMD: /home/ys/feedback/uidreczz28jSrwvdZ85/acceptance/build/asan/cbs_stress dblrace --scale 2000
+== stress dblrace: N=2000 concurrent double deletes ==
+DBLRACE_RESULT n=2000 exactly_one_winner=2000 bad=0 failures=0
+DBLRACE_PASS
+STRESS_EXIT mode=dblrace rc=0 failures=0
+RESULT PASS  asan-dblrace-2k
+
+===== [15] asan-storm-4s =====
+CMD: /home/ys/feedback/uidreczz28jSrwvdZ85/acceptance/build/asan/cbs_stress emit-storm --seconds 4 --emitters 4 --deleters 2 --scale 2000
+== stress emit-storm: 4.0s emitters=4 deleters=2 scale=2000 ==
+STORM_RESULT seconds=4.0 cycles=10 callbacks_registered=20000 emit_rounds=95461 total_runs=282618 corrupt=0 failures=0
+STORM_PASS
+STRESS_EXIT mode=emit-storm rc=0 failures=0
+RESULT PASS  asan-storm-4s
+
+===== [16] tsan-sweep-200 =====
+CMD: bash -c tsan_run "$@" _ /home/ys/feedback/uidreczz28jSrwvdZ85/acceptance/build/tsan/cbs_contract sweep 200
+== contract sweep: N=1..200 every tier ==
+SWEEP_DONE nmax=200 failures=0 elapsed_ms=159
+CONTRACT_EXIT rc=0 failures=0
+RESULT PASS  tsan-sweep-200
+
+===== [17] tsan-tiers-64 =====
+CMD: bash -c tsan_run "$@" _ /home/ys/feedback/uidreczz28jSrwvdZ85/acceptance/build/tsan/cbs_contract tiers --thread-max 64
+== contract tiers (thread_max=64) ==
+-- tier N=1 (threaded=1) --
+TIER_OK N=1 threaded=1 failures=0
+TIER_PASS size=1
+-- tier N=2 (threaded=2) --
+TIER_OK N=2 threaded=2 failures=0
+TIER_PASS size=2
+-- tier N=3 (threaded=3) --
+TIER_OK N=3 threaded=3 failures=0
+TIER_PASS size=3
+-- tier N=4 (threaded=4) --
+TIER_OK N=4 threaded=4 failures=0
+TIER_PASS size=4
+-- tier N=8 (threaded=8) --
+TIER_OK N=8 threaded=8 failures=0
+TIER_PASS size=8
+-- tier N=16 (threaded=16) --
+TIER_OK N=16 threaded=16 failures=0
+TIER_PASS size=16
+-- tier N=32 (threaded=32) --
+TIER_OK N=32 threaded=32 failures=0
+TIER_PASS size=32
+-- tier N=64 (threaded=64) --
+TIER_OK N=64 threaded=64 failures=0
+TIER_PASS size=64
+-- tier N=128 (threaded=64) --
+TIER_OK N=128 threaded=64 failures=0
+TIER_PASS size=128
+-- tier N=256 (threaded=64) --
+TIER_OK N=256 threaded=64 failures=0
+TIER_PASS size=256
+-- tier N=512 (threaded=64) --
+TIER_OK N=512 threaded=64 failures=0
+TIER_PASS size=512
+-- tier N=1024 (threaded=64) --
+TIER_OK N=1024 threaded=64 failures=0
+TIER_PASS size=1024
+-- tier N=2048 (threaded=64) --
+TIER_OK N=2048 threaded=64 failures=0
+TIER_PASS size=2048
+-- tier N=4096 (threaded=64) --
+TIER_OK N=4096 threaded=64 failures=0
+TIER_PASS size=4096
+-- tier N=8192 (threaded=64) --
+TIER_OK N=8192 threaded=64 failures=0
+TIER_PASS size=8192
+-- tier N=10000 (threaded=64) --
+TIER_OK N=10000 threaded=64 failures=0
+TIER_PASS size=10000
+TIERS_DONE failures=0 rc=0
+CONTRACT_EXIT rc=0 failures=0
+RESULT PASS  tsan-tiers-64
+
+===== [18] tsan-life-100 =====
+CMD: bash -c tsan_run "$@" _ /home/ys/feedback/uidreczz28jSrwvdZ85/acceptance/build/tsan/cbs_contract life --iters 100
+== life: 100 delete-while-in-flight iterations (remove sanity limit 200000000 ns) ==
+LIFE_DONE iters=100 failures=0 worst_remove_sample_ns=150048 sanity_limit=200000000
+CONTRACT_EXIT rc=0 failures=0
+RESULT PASS  tsan-life-100
+
+===== [19] tsan-delete10k-500 =====
+CMD: bash -c tsan_run "$@" _ /home/ys/feedback/uidreczz28jSrwvdZ85/acceptance/build/tsan/cbs_stress delete10k --scale 500 --work 4
+== stress delete10k: N=500 work=4 ==
+DELETE10K_RESULT n=500 called_once=498 called_zero=2 double_exec=0 rm_ok=500 rm_second_fail=500 call_notfound=2 elapsed_ms=252 failures=0
+DELETE10K_PASS
+STRESS_EXIT mode=delete10k rc=0 failures=0
+RESULT PASS  tsan-delete10k-500
+
+===== [20] tsan-dblrace-500 =====
+CMD: bash -c tsan_run "$@" _ /home/ys/feedback/uidreczz28jSrwvdZ85/acceptance/build/tsan/cbs_stress dblrace --scale 500
+== stress dblrace: N=500 concurrent double deletes ==
+DBLRACE_RESULT n=500 exactly_one_winner=500 bad=0 failures=0
+DBLRACE_PASS
+STRESS_EXIT mode=dblrace rc=0 failures=0
+RESULT PASS  tsan-dblrace-500
+
+===== [21] tsan-storm-3s =====
+CMD: bash -c tsan_run "$@" _ /home/ys/feedback/uidreczz28jSrwvdZ85/acceptance/build/tsan/cbs_stress emit-storm --seconds 3 --emitters 4 --deleters 2 --scale 1000
+== stress emit-storm: 3.0s emitters=4 deleters=2 scale=1000 ==
+STORM_RESULT seconds=3.0 cycles=80 callbacks_registered=80000 emit_rounds=34859 total_runs=1468276 corrupt=0 failures=0
+STORM_PASS
+STRESS_EXIT mode=emit-storm rc=0 failures=0
+RESULT PASS  tsan-storm-3s
+
+===== [22] app-build =====
+CMD: make -C /home/ys/feedback/uidreczz28jSrwvdZ85/app
+make: Entering directory '/home/ys/feedback/uidreczz28jSrwvdZ85/app'
+make: Nothing to be done for 'all'.
+make: Leaving directory '/home/ys/feedback/uidreczz28jSrwvdZ85/app'
+RESULT PASS  app-build
+
+===== [23] e2e-api-smoke =====
+CMD: python3 /home/ys/feedback/uidreczz28jSrwvdZ85/tools/api_smoke.py
+== phase 1: register / event / delete / reap / frontend ==
+  [ok] GET /api/health 200
+  [ok] GET /api/callbacks returns list
+  [ok] register event.log -> 201 id=4294967297
+  [ok] register metric.count -> 201 id=4294967298
+  [ok] register audit.trace -> 201 id=4294967299
+  [ok] unknown handler rejected with 400 (got 400)
+  [ok] callback table has 3 rows (got 3)
+  [ok] row fields (handler/label, UTF-8) round-trip
+  [ok] all rows show active
+  [ok] event enqueued (queued=1)
+  [ok] event enqueued (queued=1)
+  [ok] all three callbacks received both events: runs={4294967297: 2, 4294967298: 2, 4294967299: 2}
+  [ok] stats accounting processed=2 completed=6
+  [ok] DELETE 4294967298 first time -> 200
+  [ok] DELETE same id second time -> 404 not_found (got 404 not_found)
+  [ok] deleted row shown as tombstone status=deleted
+  [ok] POST /api/reap reaped=1
+  [ok] after batch reap+compact table ids=[4294967297, 4294967299]
+  [ok] frontend index served with status panel and API wiring
+== phase 2: restart with same callback table ==
+  [ok] after restart active ids preserve 4294967297,4294967299; got [4294967297, 4294967299]
+  [ok] restored rows are active
+  [ok] persisted callback table contains restored ids
+  [ok] restored callbacks dispatched after restart: runs={4294967297: 1, 4294967299: 1}
+E2E_RESTART_OK
+E2E_SMOKE_OK
+RESULT PASS  e2e-api-smoke
+
+================ acceptance summary ================
+PASS make-plain-all
+PASS repo-test-callbackdel
+PASS plain-sweep-n1-10000
+PASS plain-tiers-full
+PASS plain-life-2000
+PASS plain-delete10k-10000
+PASS plain-dblrace-10000
+PASS plain-emit-storm-8s
+PASS plain-lat-10k
+PASS asan-sweep-300
+PASS asan-tiers-256
+PASS asan-life-300
+PASS asan-delete10k-2k
+PASS asan-dblrace-2k
+PASS asan-storm-4s
+PASS tsan-sweep-200
+PASS tsan-tiers-64
+PASS tsan-life-100
+PASS tsan-delete10k-500
+PASS tsan-dblrace-500
+PASS tsan-storm-3s
+PASS app-build
+PASS e2e-api-smoke
+master log: acceptance/reports/run-20261210-003149.log
+latest:     acceptance/reports/latest.log
+metrics:    acceptance/reports/key-metrics.txt
+ACCEPTANCE_ALL_PASS

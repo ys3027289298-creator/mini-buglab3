@@ -1,0 +1,4 @@
+== stress delete10k: N=500 work=4 ==
+DELETE10K_RESULT n=500 called_once=498 called_zero=2 double_exec=0 rm_ok=500 rm_second_fail=500 call_notfound=2 elapsed_ms=252 failures=0
+DELETE10K_PASS
+STRESS_EXIT mode=delete10k rc=0 failures=0
