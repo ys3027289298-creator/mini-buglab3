@@ -1,3 +1,7 @@
 build/
 *.o
 *.d
+artifacts/acceptance/*.db
+artifacts/acceptance/*.db-*
+artifacts/acceptance/server.log
+artifacts/acceptance/regression_make_run.log
