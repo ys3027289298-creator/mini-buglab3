@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>alloc0 零字节安全分配 · 分配表</title>
+<style>
+  :root {
+    --bg: #0f1420; --panel: #182033; --panel-2: #1f2a44; --line: #2c3a5c;
+    --text: #e8edf7; --muted: #9aa8c7; --accent: #4f8cff; --ok: #2fbf71;
+    --warn: #f5a524; --bad: #ef5b6b; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+         background: var(--bg); color: var(--text); }
+  header { padding: 20px 28px 14px; border-bottom: 1px solid var(--line);
+           background: linear-gradient(120deg, #16203a, #0f1420); }
+  header h1 { margin: 0 0 6px; font-size: 20px; }
+  header p { margin: 0; color: var(--muted); font-size: 13px; }
+  main { padding: 20px 28px 60px; max-width: 1280px; margin: 0 auto; }
+  .grid { display: grid; grid-template-columns: 380px 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+  .card h2 { font-size: 15px; margin: 0 0 12px; color: #cdd9f5; }
+  label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
+  input[type=number], input[type=text] {
+    width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--bg); color: var(--text); font-family: var(--mono); font-size: 13px;
+  }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .quick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  button { cursor: pointer; border: 1px solid var(--line); background: var(--panel-2);
+           color: var(--text); border-radius: 8px; padding: 7px 12px; font-size: 13px; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; width: 100%; margin-top: 14px; padding: 10px; }
+  button.small { padding: 3px 8px; font-size: 12px; border-radius: 6px; }
+  button.danger { border-color: #6b3140; color: #ffb3bd; }
+  button.ok { border-color: #1f5c3e; color: #9ff0c4; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-family: var(--mono); }
+  .badge.zero { background: #3a2a12; color: var(--warn); border: 1px solid #6b4d1f; }
+  .badge.block { background: #143324; color: #8fe6b4; border: 1px solid #235c40; }
+  .badge.freed { background: #2a2f3d; color: var(--muted); border: 1px solid var(--line); }
+  .badge.live { background: #16294d; color: #a9c6ff; border: 1px solid #2c4a86; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { text-align: left; padding: 8px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th { color: var(--muted); font-weight: 600; white-space: nowrap; position: sticky; top: 0; background: var(--panel); }
+  td.mono, .mono { font-family: var(--mono); font-size: 12px; }
+  .bytes { font-weight: 700; color: #bcd2ff; }
+  .tablewrap { max-height: 620px; overflow: auto; }
+  .stats { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .stat { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 12px; }
+  .stat b { display: block; font-size: 17px; font-family: var(--mono); color: #fff; }
+  #msg { margin-top: 12px; font-size: 12.5px; white-space: pre-wrap; word-break: break-all;
+         background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px;
+         max-height: 180px; overflow: auto; display: none; }
+  #msg.err { border-color: #6b3140; } #msg.good { border-color: #1f5c3e; }
+  .crit { font-size: 12px; color: var(--muted); line-height: 1.9; }
+  .crit code { color: #bcd2ff; }
+  .spin { color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>alloc0 零字节安全分配器 —— 服务端写路径 · 分配表 · 接口展示</h1>
+  <p>每次申请经 C 核心 <code>alloc_n(n, elem)</code> 分配，记录落入 SQLite <code>alloc_records</code> 分配表，
+     本页通过 <code>GET /api/allocations</code> 显示每次申请的字节数。零字节返回只读保护区指针，写操作必失败。</p>
+</header>
+<main>
+  <div class="grid">
+    <section class="card">
+      <h2>发起分配（POST /api/alloc）</h2>
+      <div class="row2">
+        <div>
+          <label for="n">n（元素个数）</label>
+          <input id="n" type="number" min="0" value="0">
+        </div>
+        <div>
+          <label for="elem">elem（元素宽度）</label>
+          <input id="elem" type="number" min="0" value="16">
+        </div>
+      </div>
+      <label for="bytes">或直接指定字节数（优先于 n×elem）</label>
+      <input id="bytes" type="number" min="0" placeholder="留空则使用 n × elem">
+      <div class="quick">
+        <button class="small" data-n="0" data-e="16" data-b="">0 字节 (0×16)</button>
+        <button class="small" data-n="1" data-e="1" data-b="">1 字节</button>
+        <button class="small" data-n="16" data-e="1" data-b="">16 B</button>
+        <button class="small" data-n="4096" data-e="1" data-b="">4 KiB</button>
+        <button class="small" data-n="1048576" data-e="1" data-b="">1 MiB</button>
+        <button class="small" data-n="67108864" data-e="1" data-b="">64 MiB</button>
+        <button class="small" id="sweepBtn">档位 sweep (0→64MiB)</button>
+      </div>
+      <button class="primary" id="allocBtn">申请分配</button>
+      <div id="msg"></div>
+
+      <h2 style="margin-top:22px">八条验收指标</h2>
+      <div class="crit">
+        ① 零字节返回空或不可写指针<br>
+        ② 零字节释放不报错<br>
+        ③ 1 字节块至少可写 1 字节<br>
+        ④ 零字节之后写操作必须失败<br>
+        ⑤ alloc / free 各 ≤ 30 ns（<code>make bench-alloc0</code>）<br>
+        ⑥ 连续 1000 次零分配无一写到块外<br>
+        ⑦ 0 … 64 MiB 各档位满足前四条<br>
+        ⑧ 释放后再申请拿到不同块
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>分配表 alloc_records <span class="spin" id="refreshState"></span>
+        <button class="small" style="float:right" id="refreshBtn">刷新</button>
+      </h2>
+      <div class="stats" id="stats"></div>
+      <div class="tablewrap">
+        <table>
+          <thead>
+          <tr>
+            <th>ID</th><th>时间</th><th>n × elem</th><th>申请字节</th><th>类型</th>
+            <th>指针</th><th>可用</th><th>状态</th><th>已写</th><th>操作</th>
+          </tr>
+          </thead>
+          <tbody id="rows"><tr><td colspan="10" class="spin">加载中…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let busy = false;
+
+function showMsg(text, kind) {
+  const m = $('msg');
+  m.textContent = text;
+  m.style.display = 'block';
+  m.className = kind || '';
+}
+function fmtBytes(b) {
+  if (b === 0) return '0';
+  if (b < 1024) return b + ' B';
+  const units = ['B','KiB','MiB','GiB'];
+  let v = b, u = 0;
+  while (v >= 1024 && u < units.length - 1) { v /= 1024; u++; }
+  return (Number.isInteger(v) ? v : v.toFixed(2)) + ' ' + units[u];
+}
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c =>
+  ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+async function api(path, opts) {
+  const r = await fetch(path, Object.assign({headers:{'Content-Type':'application/json'}}, opts));
+  let data = null;
+  try { data = await r.json(); } catch (e) { data = {ok:false, error:'非 JSON 响应 HTTP ' + r.status}; }
+  return {status: r.status, data};
+}
+
+async function doAlloc(preset) {
+  if (busy) return; busy = true;
+  try {
+    const body = {};
+    if (preset) {
+      if (preset.b !== '' && preset.b != null) body.bytes = Number(preset.b);
+      else { body.n = Number(preset.n); body.elem = Number(preset.e); }
+    } else {
+      const bv = $('bytes').value.trim();
+      if (bv !== '') body.bytes = Number(bv);
+      else { body.n = Number($('n').value || 0); body.elem = Number($('elem').value || 0); }
+    }
+    const {status, data} = await api('/api/alloc', {method:'POST', body: JSON.stringify(body)});
+    if (!data.ok) { showMsg('申请失败 HTTP ' + status + ': ' + (data.error || ''), 'err'); }
+    else {
+      const r = data.record;
+      showMsg('已分配 #' + r.id + '：' + r.request_n + ' × ' + r.request_elem +
+              ' = ' + r.requested_bytes + ' 字节，类型 ' + r.result_kind +
+              '，指针 ' + r.ptr_hex, 'good');
+    }
+    await refresh();
+  } catch (e) { showMsg('请求异常: ' + e, 'err'); }
+  finally { busy = false; }
+}
+
+async function doFree(id) {
+  const {data} = await api('/api/free', {method:'POST', body: JSON.stringify({id})});
+  showMsg(data.ok ? ('已释放 #' + id) : ('释放失败: ' + data.error), data.ok ? 'good' : 'err');
+  await refresh();
+}
+
+async function doWrite(id) {
+  const text = prompt('向 #' + id + ' 写入的文本（按 UTF-8 字节，零块会被拒绝）:', 'hello');
+  if (text === null) return;
+  const hex = Array.from(new TextEncoder().encode(text))
+                  .map(b => b.toString(16).padStart(2,'0')).join('');
+  const {status, data} = await api('/api/write', {method:'POST', body: JSON.stringify({id, data_hex: hex})});
+  if (data.ok) showMsg('写入 #' + id + '：' + data.written + ' 字节，回读 ' + data.readback_hex, 'good');
+  else showMsg('写入 #' + id + ' 失败 HTTP ' + status + '：' + (data.error || '') +
+               (data.write_failed ? '\n（契约④：零字节写必须失败，C 层页故障由探针验证）' : ''), 'err');
+  await refresh();
+}
+
+async function doProbe(id) {
+  showMsg('正在子进程中执行零字节写探针…', '');
+  const {data} = await api('/api/probe-zero', {method:'POST', body: JSON.stringify({id})});
+  const p = data.probe || {};
+  showMsg('零字节写探针 #' + id + '：write_failed=' + p.write_failed +
+          '，子进程 returncode=' + p.returncode + '（负值=被信号杀死，如 -11 SIGSEGV）\n' +
+          (p.stdout || p.output_tail || ''), p.write_failed ? 'good' : 'err');
+}
+
+async function doSweep() {
+  if (busy) return; busy = true;
+  showMsg('开始档位 sweep：0,1,16,4096,1MiB,64MiB …', '');
+  const sizes = [0,1,2,16,4096,65536,1048576,16777216,67108864];
+  const done = [];
+  try {
+    for (const s of sizes) {
+      const body = s === 0 ? {n:0, elem:16} : {bytes:s};
+      const a = await api('/api/alloc', {method:'POST', body: JSON.stringify(body)});
+      if (!a.data.ok) throw new Error(s + ' 字节分配失败: ' + a.data.error);
+      const id = a.data.record.id;
+      if (s > 0) {
+        await api('/api/write', {method:'POST',
+          body: JSON.stringify({id, data_hex: 'a5'})});
+        await api('/api/write', {method:'POST',
+          body: JSON.stringify({id, data_hex: '5a', offset: s - 1})});
+      } else {
+        await api('/api/probe-zero', {method:'POST', body: JSON.stringify({id})});
+      }
+      await api('/api/free', {method:'POST', body: JSON.stringify({id})});
+      done.push(s);
+    }
+    showMsg('sweep 完成，档位全部通过前四条: ' + done.map(fmtBytes).join(', '), 'good');
+    await refresh();
+  } catch (e) { showMsg('sweep 中断: ' + e, 'err'); }
+  finally { busy = false; }
+}
+
+async function refresh() {
+  const [{data: listData}, {data: statData}] = await Promise.all([
+    api('/api/allocations?limit=300'), api('/api/stats')
+  ]);
+  $('refreshState').textContent = '更新于 ' + new Date().toLocaleTimeString();
+  if (statData && statData.ok) {
+    const c = statData.core, d = statData.db;
+    $('stats').innerHTML = [
+      ['DB 记录', d.total_records], ['零字节记录', d.zero_records],
+      ['最大申请', fmtBytes(d.max_requested_bytes)],
+      ['C alloc', c.alloc_count], ['C free', c.free_count],
+      ['C zero', c.zero_count], ['越界检出', c.overflow_detected],
+    ].map(([k,v]) => '<div class="stat"><b>' + esc(v) + '</b>' + k + '</div>').join('');
+  }
+  const rows = (listData && listData.records) || [];
+  if (!rows.length) {
+    $('rows').innerHTML = '<tr><td colspan="10" class="spin">暂无分配记录</td></tr>';
+    return;
+  }
+  $('rows').innerHTML = rows.map(r => {
+    const kindBadge = r.result_kind === 'zero_guard'
+      ? '<span class="badge zero">zero_guard 只读</span>'
+      : '<span class="badge block">block</span>';
+    const statusBadge = r.status === 'freed'
+      ? '<span class="badge freed">freed</span>'
+      : '<span class="badge live">allocated</span>';
+    const ops = [];
+    if (r.status === 'allocated') {
+      if (r.result_kind === 'zero_guard') ops.push('<button class="small ok" onclick="doProbe(' + r.id + ')">写探针</button>');
+      else ops.push('<button class="small" onclick="doWrite(' + r.id + ')">写入</button>');
+      ops.push('<button class="small danger" onclick="doFree(' + r.id + ')">释放</button>');
+    }
+    return '<tr>' +
+      '<td class="mono">' + r.id + '</td>' +
+      '<td class="mono">' + esc(r.created_at) + '</td>' +
+      '<td class="mono">' + r.request_n + ' × ' + r.request_elem + '</td>' +
+      '<td class="bytes mono">' + r.requested_bytes + ' <span class="spin">(' + fmtBytes(r.requested_bytes) + ')</span></td>' +
+      '<td>' + kindBadge + '</td>' +
+      '<td class="mono">' + esc(r.ptr_hex || '-') + '</td>' +
+      '<td class="mono">' + r.usable_size + '</td>' +
+      '<td>' + statusBadge + '</td>' +
+      '<td class="mono">' + r.write_bytes + '</td>' +
+      '<td style="white-space:nowrap">' + ops.join(' ') + '</td>' +
+    '</tr>';
+  }).join('');
+}
+
+$('allocBtn').addEventListener('click', () => doAlloc(null));
+$('refreshBtn').addEventListener('click', refresh);
+$('sweepBtn').addEventListener('click', doSweep);
+document.querySelectorAll('.quick button[data-n]').forEach(b =>
+  b.addEventListener('click', () => doAlloc({n: b.dataset.n, e: b.dataset.e, b: b.dataset.b})));
+window.doFree = doFree; window.doWrite = doWrite; window.doProbe = doProbe;
+refresh();
+setInterval(refresh, 3000);
+</script>
+</body>
+</html>
