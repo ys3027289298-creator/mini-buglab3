@@ -1,5 +1,7 @@
 CC ?= gcc
-BASE ?= -D_POSIX_C_SOURCE=200809L -std=c11 -Wall -Wextra -Iinclude -g -MMD
+# -O2：结构体比较位于去重热路径，40ns/次的延迟指标在优化构建下测量；
+# 仍保留 -g 供调试与 ASan 栈符号化。
+BASE ?= -D_POSIX_C_SOURCE=200809L -std=c11 -Wall -Wextra -Iinclude -g -O2 -MMD
 MODE ?= plain
 ifeq ($(MODE),asan)
 SAN := -fsanitize=address,undefined -fno-omit-frame-pointer
