@@ -1,3 +1,7 @@
 build/
 *.o
 *.d
+server/data/*.db
+server/data/*.db-*
+server/__pycache__/
+*.pyc

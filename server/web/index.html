@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>指针偏移读路径 · ptrmove 偏移表</title>
+<style>
+  :root {
+    --bg: #0f1420; --panel: #182033; --panel2: #1f2a44; --line: #2c3a5e;
+    --txt: #e8edf9; --muted: #9aa7c7; --accent: #5b8cff; --accent2: #38d39f;
+    --warn: #ffb454; --bad: #ff6b6b; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+         background: radial-gradient(1200px 600px at 80% -10%, #1c2a4d 0%, var(--bg) 55%); color: var(--txt); }
+  header { padding: 22px 28px 14px; border-bottom: 1px solid var(--line); display: flex;
+           align-items: center; gap: 14px; flex-wrap: wrap; }
+  header h1 { font-size: 20px; margin: 0; letter-spacing: .5px; }
+  header .sub { color: var(--muted); font-size: 13px; }
+  .status { margin-left: auto; font-size: 13px; padding: 6px 12px; border-radius: 999px;
+            border: 1px solid var(--line); background: var(--panel); display: flex; gap: 8px; align-items: center; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--warn); }
+  .dot.ok { background: var(--accent2); box-shadow: 0 0 8px var(--accent2); }
+  .dot.err { background: var(--bad); }
+  main { max-width: 1180px; margin: 0 auto; padding: 22px 28px 60px; display: grid;
+         grid-template-columns: 380px 1fr; gap: 20px; }
+  @media (max-width: 960px) { main { grid-template-columns: 1fr; } }
+  .card { background: linear-gradient(180deg, var(--panel) 0%, #161d30 100%);
+          border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+  .card h2 { font-size: 15px; margin: 0 0 14px; color: #cdd8f5; display: flex; align-items: center; gap: 8px; }
+  .card h2::before { content: ""; width: 4px; height: 16px; border-radius: 2px; background: var(--accent); }
+  label { display: block; font-size: 12.5px; color: var(--muted); margin: 12px 0 6px; }
+  input, select { width: 100%; padding: 9px 10px; border-radius: 9px; border: 1px solid var(--line);
+          background: var(--panel2); color: var(--txt); font-size: 14px; font-family: var(--mono); }
+  input:focus, select:focus { outline: none; border-color: var(--accent); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  button { cursor: pointer; border: 1px solid var(--line); background: var(--panel2); color: var(--txt);
+           padding: 9px 14px; border-radius: 9px; font-size: 13.5px; transition: transform .05s, border-color .15s, background .15s; }
+  button:hover { border-color: var(--accent); }
+  button:active { transform: translateY(1px); }
+  button.primary { background: linear-gradient(180deg, #6b97ff, #4a78e8); border-color: #4a78e8; color: #fff; font-weight: 600; }
+  button.ghost { background: transparent; }
+  button:disabled { opacity: .5; cursor: wait; }
+  .presets button { padding: 6px 10px; font-size: 12px; font-family: var(--mono); }
+  .formula-box { margin-top: 16px; border: 1px solid var(--line); border-radius: 12px; padding: 16px;
+                 background: #101728; }
+  #position-formula { font-family: var(--mono); font-size: 19px; line-height: 1.7; word-break: break-all; }
+  #position-formula .k { color: var(--muted); }
+  #position-formula .v { color: var(--accent2); font-weight: 700; font-size: 24px; }
+  #position-formula .op { color: var(--warn); padding: 0 4px; }
+  .readout { margin-top: 12px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .metric { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .metric .m-label { font-size: 11.5px; color: var(--muted); }
+  .metric .m-value { font-family: var(--mono); font-size: 17px; margin-top: 4px; word-break: break-all; }
+  .msg { margin-top: 12px; font-size: 13px; min-height: 20px; }
+  .msg.err { color: var(--bad); } .msg.ok { color: var(--accent2); }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { text-align: left; padding: 8px 9px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { color: var(--muted); font-weight: 600; position: sticky; top: 0; background: var(--panel); }
+  td.mono, th.mono { font-family: var(--mono); }
+  .table-wrap { max-height: 460px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+  tr.newest td { background: rgba(56, 211, 159, .10); }
+  .badge { padding: 2px 8px; border-radius: 999px; font-size: 11px; }
+  .badge.ok { background: rgba(56,211,159,.15); color: var(--accent2); }
+  .badge.bad { background: rgba(255,107,107,.15); color: var(--bad); }
+  .grid2 { display: grid; grid-template-columns: 1fr; gap: 20px; }
+  .criteria { font-size: 13px; color: var(--muted); line-height: 1.9; }
+  .criteria code { color: #cdd8f5; background: var(--panel2); padding: 1px 6px; border-radius: 5px; }
+  .criteria b { color: var(--txt); }
+  footer { color: var(--muted); font-size: 12px; text-align: center; padding: 10px 0 30px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>指针偏移读路径 · ptrmove</h1>
+    <div class="sub">位置 = 起点 + 步数 × 元素宽度 ｜ 偏移经 C 核心计算，记录落 SQLite 偏移表</div>
+  </div>
+  <div class="status"><span class="dot" id="health-dot"></span><span id="health-text">连接中…</span></div>
+</header>
+
+<main>
+  <section class="card">
+    <h2>读取控制</h2>
+
+    <label>元素宽度（字节，1–32）</label>
+    <select id="width"></select>
+
+    <label>数据集元素数</label>
+    <select id="nelems">
+      <option value="100001">100,001（常规扫档）</option>
+      <option value="1000001">1,000,001（百万步落点）</option>
+    </select>
+
+    <div class="row">
+      <div>
+        <label>起点 start_pos（字节）</label>
+        <input id="start" type="number" min="0" value="0">
+      </div>
+      <div>
+        <label>步数 steps（0–1,000,000）</label>
+        <input id="steps" type="number" min="0" max="1000000" value="3">
+      </div>
+    </div>
+
+    <label>快捷步数</label>
+    <div class="btns presets" id="presets">
+      <button data-n="0">0</button><button data-n="1">1</button>
+      <button data-n="3">3</button><button data-n="64">64</button>
+      <button data-n="1000">1000</button><button data-n="1000000">1000000</button>
+    </div>
+
+    <div class="btns">
+      <button class="primary" id="btn-read">按偏移读取</button>
+      <button id="btn-ensure">准备/复用数据集</button>
+      <button class="ghost" id="btn-example-int">工单例子：int×3→12</button>
+      <button class="ghost" id="btn-example-char">工单例子：char×3→3</button>
+    </div>
+
+    <div class="msg" id="msg"></div>
+
+    <div class="formula-box">
+      <div id="position-formula"><span class="k">尚未读取</span></div>
+      <div class="readout">
+        <div class="metric"><div class="m-label">计算位置（字节）</div><div class="m-value" id="m-position">—</div></div>
+        <div class="metric"><div class="m-label">元素值（整数解码）</div><div class="m-value" id="m-value-int">—</div></div>
+        <div class="metric"><div class="m-label">元素字节 hex</div><div class="m-value" id="m-value-hex" style="font-size:13px">—</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <h2>偏移表 offset_records（前端按接口显示每次读的位置）</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>ID</th><th>时间</th><th>数据集</th><th class="mono">起点</th>
+            <th class="mono">宽度</th><th class="mono">步数</th><th class="mono">计算位置</th>
+            <th class="mono">值</th><th>状态</th>
+          </tr></thead>
+          <tbody id="records-body"><tr><td colspan="9" style="color:var(--muted)">暂无记录</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>验收口径（与 scripts/verify_ptrmove.sh 一一对应）</h2>
+      <div class="criteria">
+        <b>1</b> 移 N 步位置 = 起点 + N×宽度；&nbsp; <b>2</b> 移 0 步不动；&nbsp;
+        <b>3</b> 换起点后步长项不变；&nbsp; <b>4</b> 读出值属于该步元素；<br>
+        <b>5</b> 单次移动 ≤ <code>5 ns</code>（<code>tests/bench_ptrmove.c</code> -O2 闸门）；<br>
+        <b>6</b> 连续 <code>1,000,000</code> 步位置与总账相符；&nbsp;
+        <b>7</b> 宽度 <code>1..32</code> 每档满足前三条；&nbsp;
+        <b>8</b> 步数 <code>0..1,000,000</code> 每档满足前两条。<br>
+        一键验收：<code>bash scripts/verify_ptrmove.sh</code>（ASan 全量断言 + 纳秒闸门 + 本服务 E2E）。
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>ptrmove mini-buglab3 · 偏移计算位于服务端读路径（libptrmove.so）· 偏移记录持久化于 SQLite offset_records</footer>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const widthSel = $("width"), nelemSel = $("nelems");
+for (let w = 1; w <= 32; w++) {
+  const o = document.createElement("option");
+  o.value = String(w); o.textContent = w + " 字节" + (w === 4 ? "（int）" : w === 1 ? "（char）" : w === 8 ? "（long）" : "");
+  if (w === 4) o.selected = true;
+  widthSel.add(o);
+}
+
+function datasetName() { return "ui-w" + widthSel.value + "-n" + nelemSel.value; }
+function setMsg(text, kind) { const m = $("msg"); m.textContent = text; m.className = "msg " + (kind || ""); }
+
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  let data = null;
+  try { data = await r.json(); } catch (e) { data = { ok: false, error: "bad json", status: r.status }; }
+  return { status: r.status, data };
+}
+
+async function refreshHealth() {
+  try {
+    const { data } = await api("/api/health");
+    if (data.ok) {
+      $("health-dot").className = "dot ok";
+      $("health-text").textContent = "服务在线 · " + (data.core_lib || "").split("/").pop();
+    } else throw new Error("not ok");
+  } catch (e) {
+    $("health-dot").className = "dot err";
+    $("health-text").textContent = "服务不可达";
+  }
+}
+
+async function ensureDataset(quiet) {
+  const name = datasetName(), w = +widthSel.value, n = +nelemSel.value;
+  if (!quiet) { setMsg("正在准备数据集 " + name + "（" + n + " 元素 × " + w + " 字节）…"); }
+  const { status, data } = await api("/api/datasets", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, elem_width: w, n_elems: n })
+  });
+  if (data.ok || (status === 400 && /already exists/.test(data.detail || ""))) {
+    if (!quiet) setMsg("数据集就绪：" + name, "ok");
+    return name;
+  }
+  setMsg("数据集准备失败：" + (data.detail || data.error || status), "err");
+  return null;
+}
+
+function renderResult(d) {
+  $("position-formula").innerHTML =
+    '<span class="k">位置 = 起点</span> <span class="v">' + d.start_pos + '</span>' +
+    '<span class="op">+</span> <span class="k">步数</span> <span class="v">' + d.steps + '</span>' +
+    '<span class="op">×</span> <span class="k">宽度</span> <span class="v">' + d.elem_width + '</span>' +
+    '<span class="op">=</span> <span class="v">' + d.position + '</span> <span class="k">字节</span>';
+  $("m-position").textContent = d.position;
+  $("m-value-int").textContent = d.value_int === null ? "（宽度>8，见 hex）" : d.value_int;
+  $("m-value-hex").textContent = d.value_hex || "—";
+}
+
+async function doRead(example) {
+  const btn = $("btn-read"); btn.disabled = true;
+  try {
+    if (example) {
+      widthSel.value = String(example.w);
+      nelemSel.value = example.n;
+      $("start").value = "0"; $("steps").value = String(example.nsteps);
+    }
+    const name = await ensureDataset(true);
+    if (!name) return;
+    const body = {
+      dataset: name,
+      start_pos: Math.max(0, parseInt($("start").value || "0", 10)),
+      steps: Math.max(0, parseInt($("steps").value || "0", 10))
+    };
+    setMsg("读取中：" + JSON.stringify(body));
+    const { status, data } = await api("/api/reads", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    if (data.ok) {
+      renderResult(data);
+      setMsg("读取成功，偏移记录已写入偏移表 #record（position=" + data.position + "）", "ok");
+      await refreshRecords();
+    } else {
+      setMsg("读取被拒绝（HTTP " + status + "）：" + (data.detail || data.error), "err");
+      await refreshRecords();
+    }
+  } catch (e) {
+    setMsg("请求失败：" + e, "err");
+  } finally { btn.disabled = false; }
+}
+
+function fmtTime(ts) { return (ts || "").replace("T", " ").replace(/\..*$/, ""); }
+
+async function refreshRecords() {
+  const { data } = await api("/api/offset-records?limit=60");
+  const tb = $("records-body");
+  if (!data.ok || !data.records || data.records.length === 0) {
+    tb.innerHTML = '<tr><td colspan="9" style="color:var(--muted)">暂无记录</td></tr>';
+    return;
+  }
+  const newest = data.records[0].id;
+  tb.innerHTML = data.records.map(r => {
+    const ok = r.status === "ok";
+    return '<tr class="' + (r.id === newest ? "newest" : "") + '">' +
+      "<td class='mono'>" + r.id + "</td>" +
+      "<td>" + fmtTime(r.ts) + "</td>" +
+      "<td>" + r.dataset + "</td>" +
+      "<td class='mono'>" + r.start_pos + "</td>" +
+      "<td class='mono'>" + r.elem_width + "</td>" +
+      "<td class='mono'>" + r.steps + "</td>" +
+      "<td class='mono'><b style='color:var(--accent2)'>" + (r.position === null ? "—" : r.position) + "</b></td>" +
+      "<td class='mono'>" + (r.value_int != null ? r.value_int : (r.value_hex || "—")) + "</td>" +
+      "<td><span class='badge " + (ok ? "ok" : "bad") + "'>" + r.status + "</span></td>" +
+      "</tr>";
+  }).join("");
+}
+
+$("btn-read").addEventListener("click", () => doRead(null));
+$("btn-ensure").addEventListener("click", () => ensureDataset(false));
+$("btn-example-int").addEventListener("click", () => doRead({ w: 4, n: "100001", nsteps: 3 }));
+$("btn-example-char").addEventListener("click", () => doRead({ w: 1, n: "100001", nsteps: 3 }));
+$("presets").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-n]");
+  if (b) $("steps").value = b.dataset.n;
+});
+$("steps").addEventListener("keydown", (e) => { if (e.key === "Enter") doRead(null); });
+
+refreshHealth();
+refreshRecords();
+setInterval(refreshHealth, 5000);
+setInterval(refreshRecords, 2000);
+</script>
+</body>
+</html>
