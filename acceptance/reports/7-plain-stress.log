@@ -1,0 +1,2 @@
+PERM_STRESS writers=4 toggles=100000 wrote=297113 denied=8374912
+PERMBITS_RESULT result=PASS checks=3

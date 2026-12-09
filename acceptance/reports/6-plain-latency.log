@@ -1,0 +1,10 @@
+PERM_LATENCY round=0 decisions=5000000 total_ns=14178950 baseline_ns=12260361 per_call_total_ns=2.836 per_call_delta_ns=0.384 budget_ns=5
+PERM_LATENCY round=1 decisions=5000000 total_ns=14132871 baseline_ns=16165700 per_call_total_ns=2.827 per_call_delta_ns=0.000 budget_ns=5
+PERM_LATENCY round=2 decisions=5000000 total_ns=14179961 baseline_ns=12251866 per_call_total_ns=2.836 per_call_delta_ns=0.386 budget_ns=5
+PERM_LATENCY round=3 decisions=5000000 total_ns=14059004 baseline_ns=12195959 per_call_total_ns=2.812 per_call_delta_ns=0.373 budget_ns=5
+PERM_LATENCY round=4 decisions=5000000 total_ns=14057782 baseline_ns=12202128 per_call_total_ns=2.812 per_call_delta_ns=0.371 budget_ns=5
+PERM_LATENCY round=5 decisions=5000000 total_ns=14196409 baseline_ns=12201574 per_call_total_ns=2.839 per_call_delta_ns=0.399 budget_ns=5
+PERM_LATENCY round=6 decisions=5000000 total_ns=14292247 baseline_ns=12280976 per_call_total_ns=2.858 per_call_delta_ns=0.402 budget_ns=5
+PERM_LATENCY_ACC 2638313871854069758
+PERM_LATENCY_BEST per_call_total_ns=2.812 per_call_delta_ns=0.000 budget_ns=5
+PERMBITS_RESULT result=PASS checks=3

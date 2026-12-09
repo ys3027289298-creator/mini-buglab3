@@ -1,0 +1,14 @@
+PASS make-plain-all
+PASS repo-test-permbits
+PASS plain-contract
+PASS plain-random-1m
+PASS plain-live
+PASS plain-latency
+PASS plain-stress
+PASS plain-legacy-probe
+PASS asan-contract
+PASS asan-random-1k
+PASS asan-live
+PASS asan-stress
+PASS asan-legacy-probe
+PASS e2e-100k

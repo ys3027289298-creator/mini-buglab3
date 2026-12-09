@@ -1,0 +1,180 @@
+permbits acceptance —— root=/home/ys/feedback/uidreczz28jSrwvbh4x
+modes=plain asan fast=1 stamp=20261210-050649 cc=gcc
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+
+===== [1] repo-test-permbits =====
+CMD: /home/ys/feedback/uidreczz28jSrwvbh4x/build/plain/test_permbits
+permbits: private mode=0600 (expect 0600)
+permbits: public mode=0644 (expect 0644)
+permbits: readonly(4) writable=0 (expect 0)
+permbits: writable(2) writable=1 (expect 1)
+permbits: read+write(6) writable=1 (expect 1)
+permbits: neither(0) writable=0 (expect 0)
+permbits: modes 0..7 real-write bad=0 (expect 0)
+PERMBITS_TEST result=PASS
+RESULT PASS  repo-test-permbits
+BUILD OK plain/perm_contract
+BUILD OK plain/perm_legacy_probe
+BUILD OK asan/perm_contract
+BUILD OK asan/perm_legacy_probe
+
+===== [2] plain-contract =====
+CMD: /home/ys/feedback/uidreczz28jSrwvbh4x/acceptance/build/plain/perm_contract contract
+PERM_CONTRACT checks=1343 failures=0
+PERMBITS_RESULT result=PASS checks=1343
+RESULT PASS  plain-contract
+
+===== [3] plain-random =====
+CMD: env PERM_RANDOM_N=10000 /home/ys/feedback/uidreczz28jSrwvbh4x/acceptance/build/plain/perm_contract random
+PERM_RANDOM done values=10000 mismatches=0 real_writes=10000 rejected=5037 accepted=4963
+PERM_RANDOM_DONE checks=3 failures=0
+PERMBITS_RESULT result=PASS checks=3
+RESULT PASS  plain-random
+
+===== [4] plain-live =====
+CMD: /home/ys/feedback/uidreczz28jSrwvbh4x/acceptance/build/plain/perm_contract live
+PERM_LIVE_DONE checks=13 failures=0
+PERMBITS_RESULT result=PASS checks=13
+RESULT PASS  plain-live
+
+===== [5] plain-latency =====
+CMD: /home/ys/feedback/uidreczz28jSrwvbh4x/acceptance/build/plain/perm_contract latency
+PERM_LATENCY round=0 decisions=5000000 total_ns=13845252 baseline_ns=12071814 per_call_total_ns=2.769 per_call_delta_ns=0.355 budget_ns=5
+PERM_LATENCY round=1 decisions=5000000 total_ns=14138824 baseline_ns=12578338 per_call_total_ns=2.828 per_call_delta_ns=0.312 budget_ns=5
+PERM_LATENCY round=2 decisions=5000000 total_ns=13853669 baseline_ns=11948539 per_call_total_ns=2.771 per_call_delta_ns=0.381 budget_ns=5
+PERM_LATENCY round=3 decisions=5000000 total_ns=13797582 baseline_ns=14351971 per_call_total_ns=2.760 per_call_delta_ns=0.000 budget_ns=5
+PERM_LATENCY round=4 decisions=5000000 total_ns=13760885 baseline_ns=14931152 per_call_total_ns=2.752 per_call_delta_ns=0.000 budget_ns=5
+PERM_LATENCY round=5 decisions=5000000 total_ns=13848153 baseline_ns=11862991 per_call_total_ns=2.770 per_call_delta_ns=0.397 budget_ns=5
+PERM_LATENCY round=6 decisions=5000000 total_ns=14429264 baseline_ns=11946768 per_call_total_ns=2.886 per_call_delta_ns=0.496 budget_ns=5
+PERM_LATENCY_ACC 2638313871854069758
+PERM_LATENCY_BEST per_call_total_ns=2.752 per_call_delta_ns=0.000 budget_ns=5
+PERMBITS_RESULT result=PASS checks=3
+RESULT PASS  plain-latency
+
+===== [6] asan-contract =====
+CMD: /home/ys/feedback/uidreczz28jSrwvbh4x/acceptance/build/asan/perm_contract contract
+PERM_CONTRACT checks=1343 failures=0
+PERMBITS_RESULT result=PASS checks=1343
+RESULT PASS  asan-contract
+
+===== [7] asan-random =====
+CMD: env PERM_RANDOM_N=1000 /home/ys/feedback/uidreczz28jSrwvbh4x/acceptance/build/asan/perm_contract random
+PERM_RANDOM done values=1000 mismatches=0 real_writes=1000 rejected=499 accepted=501
+PERM_RANDOM_DONE checks=3 failures=0
+PERMBITS_RESULT result=PASS checks=3
+RESULT PASS  asan-random
+
+===== [8] asan-live =====
+CMD: /home/ys/feedback/uidreczz28jSrwvbh4x/acceptance/build/asan/perm_contract live
+PERM_LIVE_DONE checks=13 failures=0
+PERMBITS_RESULT result=PASS checks=13
+RESULT PASS  asan-live
+
+===== [9] asan-stress =====
+CMD: /home/ys/feedback/uidreczz28jSrwvbh4x/acceptance/build/asan/perm_contract stress
+PERM_STRESS writers=4 toggles=100000 wrote=280724 denied=8314903
+PERMBITS_RESULT result=PASS checks=3
+RESULT PASS  asan-stress
+
+===== [10] e2e-fast =====
+CMD: env PERM_E2E_RANDOM=2000 python3 /home/ys/feedback/uidreczz28jSrwvbh4x/acceptance/perm_e2e.py
+== 1. 创建文件、落磁盘位、落权限表
+  [ok] create a.txt -> 201 {'ok': True, 'id': 1, 'created': True}
+  [ok] 磁盘 mode 属主三位 == 6 (rw-)
+  [ok] create b.txt -> 201 {'ok': True, 'id': 2, 'created': True}
+  [ok] 磁盘 mode 属主三位 == 4 (r--)
+== 2. 0..7 每个位：改位后立刻写，HTTP 与磁盘一致
+  [ok] set bits=0 -> 200 {'ok': True, 'id': 1, 'bits': 0, 'mode': '0000', 'rwx': '---', 'writable': False}
+  [ok] 磁盘位 == 0
+  [ok] bits=0 只读：write 被拒 -> 403 {'ok': False, 'error': 'readonly', 'bits': 0, 'rwx': '---', 'detail': 'write refused by permission gate'}
+  [ok] bits=0 被拒时磁盘文件不变（0->0）
+  [ok] /api/decide bits=0 与位义一致（{'ok': True, 'bits': 0, 'mode': '0000', 'rwx': '---', 'writable': False, 'readonly': True}）
+  [ok] set bits=1 -> 200 {'ok': True, 'id': 1, 'bits': 1, 'mode': '0100', 'rwx': '--x', 'writable': False}
+  [ok] 磁盘位 == 1
+  [ok] bits=1 只读：write 被拒 -> 403 {'ok': False, 'error': 'readonly', 'bits': 1, 'rwx': '--x', 'detail': 'write refused by permission gate'}
+  [ok] bits=1 被拒时磁盘文件不变（0->0）
+  [ok] /api/decide bits=1 与位义一致（{'ok': True, 'bits': 1, 'mode': '0100', 'rwx': '--x', 'writable': False, 'readonly': True}）
+  [ok] set bits=2 -> 200 {'ok': True, 'id': 1, 'bits': 2, 'mode': '0200', 'rwx': '-w-', 'writable': True}
+  [ok] 磁盘位 == 2
+  [ok] bits=2 可写：write -> 200 {'ok': True, 'written': 3, 'bits': 2, 'rwx': '-w-'}
+  [ok] bits=2 磁盘文件 +3 字节（0->3）
+  [ok] /api/decide bits=2 与位义一致（{'ok': True, 'bits': 2, 'mode': '0200', 'rwx': '-w-', 'writable': True, 'readonly': False}）
+  [ok] set bits=3 -> 200 {'ok': True, 'id': 1, 'bits': 3, 'mode': '0300', 'rwx': '-wx', 'writable': True}
+  [ok] 磁盘位 == 3
+  [ok] bits=3 可写：write -> 200 {'ok': True, 'written': 3, 'bits': 3, 'rwx': '-wx'}
+  [ok] bits=3 磁盘文件 +3 字节（3->6）
+  [ok] /api/decide bits=3 与位义一致（{'ok': True, 'bits': 3, 'mode': '0300', 'rwx': '-wx', 'writable': True, 'readonly': False}）
+  [ok] set bits=4 -> 200 {'ok': True, 'id': 1, 'bits': 4, 'mode': '0400', 'rwx': 'r--', 'writable': False}
+  [ok] 磁盘位 == 4
+  [ok] bits=4 只读：write 被拒 -> 403 {'ok': False, 'error': 'readonly', 'bits': 4, 'rwx': 'r--', 'detail': 'write refused by permission gate'}
+  [ok] bits=4 被拒时磁盘文件不变（6->6）
+  [ok] /api/decide bits=4 与位义一致（{'ok': True, 'bits': 4, 'mode': '0400', 'rwx': 'r--', 'writable': False, 'readonly': True}）
+  [ok] set bits=5 -> 200 {'ok': True, 'id': 1, 'bits': 5, 'mode': '0500', 'rwx': 'r-x', 'writable': False}
+  [ok] 磁盘位 == 5
+  [ok] bits=5 只读：write 被拒 -> 403 {'ok': False, 'error': 'readonly', 'bits': 5, 'rwx': 'r-x', 'detail': 'write refused by permission gate'}
+  [ok] bits=5 被拒时磁盘文件不变（6->6）
+  [ok] /api/decide bits=5 与位义一致（{'ok': True, 'bits': 5, 'mode': '0500', 'rwx': 'r-x', 'writable': False, 'readonly': True}）
+  [ok] set bits=6 -> 200 {'ok': True, 'id': 1, 'bits': 6, 'mode': '0600', 'rwx': 'rw-', 'writable': True}
+  [ok] 磁盘位 == 6
+  [ok] bits=6 可写：write -> 200 {'ok': True, 'written': 3, 'bits': 6, 'rwx': 'rw-'}
+  [ok] bits=6 磁盘文件 +3 字节（6->9）
+  [ok] /api/decide bits=6 与位义一致（{'ok': True, 'bits': 6, 'mode': '0600', 'rwx': 'rw-', 'writable': True, 'readonly': False}）
+  [ok] set bits=7 -> 200 {'ok': True, 'id': 1, 'bits': 7, 'mode': '0700', 'rwx': 'rwx', 'writable': True}
+  [ok] 磁盘位 == 7
+  [ok] bits=7 可写：write -> 200 {'ok': True, 'written': 3, 'bits': 7, 'rwx': 'rwx'}
+  [ok] bits=7 磁盘文件 +3 字节（9->12）
+  [ok] /api/decide bits=7 与位义一致（{'ok': True, 'bits': 7, 'mode': '0700', 'rwx': 'rwx', 'writable': True, 'readonly': False}）
+== 3. 越界权限值必须报错
+  [ok] bits=8 被拒 400（{'ok': False, 'error': 'bad_bits'}）
+  [ok] bits=9 被拒 400（{'ok': False, 'error': 'bad_bits'}）
+  [ok] bits=15 被拒 400（{'ok': False, 'error': 'bad_bits'}）
+  [ok] bits=16 被拒 400（{'ok': False, 'error': 'bad_bits'}）
+  [ok] bits=100 被拒 400（{'ok': False, 'error': 'bad_bits'}）
+  [ok] bits=255 被拒 400（{'ok': False, 'error': 'bad_bits'}）
+  [ok] bits=-1 被拒 400（{'ok': False, 'error': 'bad_bits'}）
+  [ok] /api/decide?bits=9 -> 400
+== 4. 随机权限值：判定与真实写入逐一对账
+  [ok] 随机 2000 次（accepted=999 rejected=1001） mismatches=0
+  [ok] 磁盘字节数 1011 == 12 + 随机段接受次数 999
+== 5. 权限记录在数据库的权限表里
+  [ok] 权限表行 a.txt：[(1, '/tmp/perm_e2e_data/files/a.txt', 6, 1003, 1005), (2, '/tmp/perm_e2e_data/files/b.txt', 4, 0, 0)]
+  [ok] 权限表统计 accepted=1003 rejected=1005 与实测(1003/1005)一致
+== 6. 前端页面可访问且按接口展示权限
+  [ok] 首页是前端 HTML（不直接回 JSON）
+  [ok] 前端 JS 轮询 /api/files 并渲染权限位
+  [ok] 样式文件可达
+  [ok] 列表接口带 live 标记（常开描述符仍在）
+== 7. 改权限后立刻生效、不重开文件
+  [ok] 切到可写
+  [ok] 可写时写入成功
+  [ok] 切到只读
+  [ok] 只读时下一次写入立刻被拒
+  [ok] 只读拒绝没有落盘（size=1012 期望=1012）
+  [ok] 接口读到最新位：4 live=True
+== 8. 重启服务：权限表按原 id/路径/位恢复
+  [ok] 重启后列表接口可用
+  [ok] a.txt 的 id=1 仍在权限表里
+  [ok] 恢复后的 bits=4（重启前为 4）
+  [ok] 路径不变
+  [ok] 磁盘位恢复为 4
+  [ok] 恢复后只读仍拒绝写
+  [ok] 恢复后可以改位
+  [ok] 恢复后改成可写，写入成功
+E2E_PERM_OK
+RESULT PASS  e2e-fast
+
+================ acceptance summary ================
+PASS repo-test-permbits
+PASS plain-contract
+PASS plain-random
+PASS plain-live
+PASS plain-latency
+PASS asan-contract
+PASS asan-random
+PASS asan-live
+PASS asan-stress
+PASS e2e-fast
+master log: acceptance/reports/run-20261210-050649.log
+latest:     acceptance/reports/latest.log
+metrics:    acceptance/reports/key-metrics.txt
+ACCEPTANCE_ALL_PASS

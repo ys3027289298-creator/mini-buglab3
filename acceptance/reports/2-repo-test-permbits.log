@@ -1,0 +1,8 @@
+permbits: private mode=0600 (expect 0600)
+permbits: public mode=0644 (expect 0644)
+permbits: readonly(4) writable=0 (expect 0)
+permbits: writable(2) writable=1 (expect 1)
+permbits: read+write(6) writable=1 (expect 1)
+permbits: neither(0) writable=0 (expect 0)
+permbits: modes 0..7 real-write bad=0 (expect 0)
+PERMBITS_TEST result=PASS

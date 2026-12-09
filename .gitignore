@@ -1,3 +1,6 @@
 build/
 *.o
 *.d
+acceptance/build/
+server/build/
+server/data/

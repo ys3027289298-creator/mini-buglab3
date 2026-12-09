@@ -1,0 +1,14 @@
+LEGACY private mode=2114 expect=0600 match=0
+LEGACY public mode=1204 expect=0644 match=0
+LEGACY decide bits=0 legacy_writes=0 expectation=0 OK
+LEGACY decide bits=1 legacy_writes=0 expectation=0 OK
+LEGACY decide bits=2 legacy_writes=0 expectation=1 WRONG
+LEGACY decide bits=3 legacy_writes=0 expectation=1 WRONG
+LEGACY decide bits=4 legacy_writes=1 expectation=0 WRONG
+LEGACY decide bits=5 legacy_writes=1 expectation=0 WRONG
+LEGACY decide bits=6 legacy_writes=1 expectation=1 OK
+LEGACY decide bits=7 legacy_writes=1 expectation=1 OK
+LEGACY summary: right=4 wrong=4 (only 4 of 8 combos behave)
+LEGACY out_of_range silent_accepts=248 errors=0
+LEGACY readonly_bits=4 legacy_says_writable=1
+LEGACY_PROBE done

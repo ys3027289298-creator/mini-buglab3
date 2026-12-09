@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文件权限 · 面板</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>文件权限</h1>
+      <div class="sub">权限位 0–7 · 属主 rwx · 写入判定与真实落盘一致</div>
+    </div>
+    <div class="pulse"><span class="dot"></span><span id="status">连接中…</span></div>
+  </header>
+
+  <section class="cards" id="cards">
+    <div class="card"><div class="k">文件</div><div class="v" id="stat-count">—</div></div>
+    <div class="card"><div class="k">可写</div><div class="v" id="stat-writable">—</div></div>
+    <div class="card"><div class="k">只读</div><div class="v" id="stat-readonly">—</div></div>
+    <div class="card"><div class="k">写入成功</div><div class="v small" id="stat-accepted">—</div></div>
+    <div class="card"><div class="k">写入被拒</div><div class="v small" id="stat-rejected">—</div></div>
+  </section>
+
+  <section class="panel">
+    <h2>新建 / 创建文件</h2>
+    <div class="toolbar">
+      <input id="new-name" placeholder="文件名（不含 /）" style="min-width:220px">
+      <select id="new-bits">
+        <option value="6">6 · rw-（可写）</option>
+        <option value="4" selected>4 · r--（只读）</option>
+        <option value="2">2 · -w-（仅写）</option>
+        <option value="0">0 · ---（无）</option>
+        <option value="7">7 · rwx</option>
+        <option value="5">5 · r-x</option>
+        <option value="3">3 · -wx</option>
+        <option value="1">1 · --x</option>
+      </select>
+      <button id="create">创建</button>
+      <span class="hint" id="create-hint"></span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>权限表 <span class="muted" id="table-sub"></span></h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th><th>文件</th><th>路径</th><th>位</th><th>rwx</th>
+            <th>磁盘 mode</th><th>写判定</th><th>写入成功/被拒</th>
+            <th>改权限</th><th>写入</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div id="toast" class="toast"></div>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>

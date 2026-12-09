@@ -1,0 +1,23 @@
+=== key metrics (from this run's step logs) ===
+PERM_RANDOM_DONE checks=3 failures=0
+PERMBITS_RESULT result=PASS checks=3
+PERM_LIVE_DONE checks=13 failures=0
+PERMBITS_RESULT result=PASS checks=13
+PERM_STRESS writers=4 toggles=100000 wrote=274855 denied=7896674
+PERMBITS_RESULT result=PASS checks=3
+LEGACY summary: right=4 wrong=4 (only 4 of 8 combos behave)
+E2E_PERM_OK
+PERMBITS_TEST result=PASS
+PERM_CONTRACT checks=1343 failures=0
+PERMBITS_RESULT result=PASS checks=1343
+PERM_RANDOM_DONE checks=3 failures=0
+PERMBITS_RESULT result=PASS checks=3
+PERM_LIVE_DONE checks=13 failures=0
+PERMBITS_RESULT result=PASS checks=13
+PERM_LATENCY_BEST per_call_total_ns=2.812 per_call_delta_ns=0.000 budget_ns=5
+PERMBITS_RESULT result=PASS checks=3
+PERM_STRESS writers=4 toggles=100000 wrote=297113 denied=8374912
+PERMBITS_RESULT result=PASS checks=3
+LEGACY summary: right=4 wrong=4 (only 4 of 8 combos behave)
+PERM_CONTRACT checks=1343 failures=0
+PERMBITS_RESULT result=PASS checks=1343

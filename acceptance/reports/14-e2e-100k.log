@@ -1,0 +1,83 @@
+== 1. 创建文件、落磁盘位、落权限表
+  [ok] create a.txt -> 201 {'ok': True, 'id': 1, 'created': True}
+  [ok] 磁盘 mode 属主三位 == 6 (rw-)
+  [ok] create b.txt -> 201 {'ok': True, 'id': 2, 'created': True}
+  [ok] 磁盘 mode 属主三位 == 4 (r--)
+== 2. 0..7 每个位：改位后立刻写，HTTP 与磁盘一致
+  [ok] set bits=0 -> 200 {'ok': True, 'id': 1, 'bits': 0, 'mode': '0000', 'rwx': '---', 'writable': False}
+  [ok] 磁盘位 == 0
+  [ok] bits=0 只读：write 被拒 -> 403 {'ok': False, 'error': 'readonly', 'bits': 0, 'rwx': '---', 'detail': 'write refused by permission gate'}
+  [ok] bits=0 被拒时磁盘文件不变（0->0）
+  [ok] /api/decide bits=0 与位义一致（{'ok': True, 'bits': 0, 'mode': '0000', 'rwx': '---', 'writable': False, 'readonly': True}）
+  [ok] set bits=1 -> 200 {'ok': True, 'id': 1, 'bits': 1, 'mode': '0100', 'rwx': '--x', 'writable': False}
+  [ok] 磁盘位 == 1
+  [ok] bits=1 只读：write 被拒 -> 403 {'ok': False, 'error': 'readonly', 'bits': 1, 'rwx': '--x', 'detail': 'write refused by permission gate'}
+  [ok] bits=1 被拒时磁盘文件不变（0->0）
+  [ok] /api/decide bits=1 与位义一致（{'ok': True, 'bits': 1, 'mode': '0100', 'rwx': '--x', 'writable': False, 'readonly': True}）
+  [ok] set bits=2 -> 200 {'ok': True, 'id': 1, 'bits': 2, 'mode': '0200', 'rwx': '-w-', 'writable': True}
+  [ok] 磁盘位 == 2
+  [ok] bits=2 可写：write -> 200 {'ok': True, 'written': 3, 'bits': 2, 'rwx': '-w-'}
+  [ok] bits=2 磁盘文件 +3 字节（0->3）
+  [ok] /api/decide bits=2 与位义一致（{'ok': True, 'bits': 2, 'mode': '0200', 'rwx': '-w-', 'writable': True, 'readonly': False}）
+  [ok] set bits=3 -> 200 {'ok': True, 'id': 1, 'bits': 3, 'mode': '0300', 'rwx': '-wx', 'writable': True}
+  [ok] 磁盘位 == 3
+  [ok] bits=3 可写：write -> 200 {'ok': True, 'written': 3, 'bits': 3, 'rwx': '-wx'}
+  [ok] bits=3 磁盘文件 +3 字节（3->6）
+  [ok] /api/decide bits=3 与位义一致（{'ok': True, 'bits': 3, 'mode': '0300', 'rwx': '-wx', 'writable': True, 'readonly': False}）
+  [ok] set bits=4 -> 200 {'ok': True, 'id': 1, 'bits': 4, 'mode': '0400', 'rwx': 'r--', 'writable': False}
+  [ok] 磁盘位 == 4
+  [ok] bits=4 只读：write 被拒 -> 403 {'ok': False, 'error': 'readonly', 'bits': 4, 'rwx': 'r--', 'detail': 'write refused by permission gate'}
+  [ok] bits=4 被拒时磁盘文件不变（6->6）
+  [ok] /api/decide bits=4 与位义一致（{'ok': True, 'bits': 4, 'mode': '0400', 'rwx': 'r--', 'writable': False, 'readonly': True}）
+  [ok] set bits=5 -> 200 {'ok': True, 'id': 1, 'bits': 5, 'mode': '0500', 'rwx': 'r-x', 'writable': False}
+  [ok] 磁盘位 == 5
+  [ok] bits=5 只读：write 被拒 -> 403 {'ok': False, 'error': 'readonly', 'bits': 5, 'rwx': 'r-x', 'detail': 'write refused by permission gate'}
+  [ok] bits=5 被拒时磁盘文件不变（6->6）
+  [ok] /api/decide bits=5 与位义一致（{'ok': True, 'bits': 5, 'mode': '0500', 'rwx': 'r-x', 'writable': False, 'readonly': True}）
+  [ok] set bits=6 -> 200 {'ok': True, 'id': 1, 'bits': 6, 'mode': '0600', 'rwx': 'rw-', 'writable': True}
+  [ok] 磁盘位 == 6
+  [ok] bits=6 可写：write -> 200 {'ok': True, 'written': 3, 'bits': 6, 'rwx': 'rw-'}
+  [ok] bits=6 磁盘文件 +3 字节（6->9）
+  [ok] /api/decide bits=6 与位义一致（{'ok': True, 'bits': 6, 'mode': '0600', 'rwx': 'rw-', 'writable': True, 'readonly': False}）
+  [ok] set bits=7 -> 200 {'ok': True, 'id': 1, 'bits': 7, 'mode': '0700', 'rwx': 'rwx', 'writable': True}
+  [ok] 磁盘位 == 7
+  [ok] bits=7 可写：write -> 200 {'ok': True, 'written': 3, 'bits': 7, 'rwx': 'rwx'}
+  [ok] bits=7 磁盘文件 +3 字节（9->12）
+  [ok] /api/decide bits=7 与位义一致（{'ok': True, 'bits': 7, 'mode': '0700', 'rwx': 'rwx', 'writable': True, 'readonly': False}）
+== 3. 越界权限值必须报错
+  [ok] bits=8 被拒 400（{'ok': False, 'error': 'bad_bits'}）
+  [ok] bits=9 被拒 400（{'ok': False, 'error': 'bad_bits'}）
+  [ok] bits=15 被拒 400（{'ok': False, 'error': 'bad_bits'}）
+  [ok] bits=16 被拒 400（{'ok': False, 'error': 'bad_bits'}）
+  [ok] bits=100 被拒 400（{'ok': False, 'error': 'bad_bits'}）
+  [ok] bits=255 被拒 400（{'ok': False, 'error': 'bad_bits'}）
+  [ok] bits=-1 被拒 400（{'ok': False, 'error': 'bad_bits'}）
+  [ok] /api/decide?bits=9 -> 400
+== 4. 随机权限值：判定与真实写入逐一对账
+  [ok] 随机 100000 次（accepted=49768 rejected=50232） mismatches=0
+  [ok] 磁盘字节数 49780 == 12 + 随机段接受次数 49768
+== 5. 权限记录在数据库的权限表里
+  [ok] 权限表行 a.txt：[(1, '/tmp/perm_e2e_data/files/a.txt', 1, 49772, 50236), (2, '/tmp/perm_e2e_data/files/b.txt', 4, 0, 0)]
+  [ok] 权限表统计 accepted=49772 rejected=50236 与实测(49772/50236)一致
+== 6. 前端页面可访问且按接口展示权限
+  [ok] 首页是前端 HTML（不直接回 JSON）
+  [ok] 前端 JS 轮询 /api/files 并渲染权限位
+  [ok] 样式文件可达
+  [ok] 列表接口带 live 标记（常开描述符仍在）
+== 7. 改权限后立刻生效、不重开文件
+  [ok] 切到可写
+  [ok] 可写时写入成功
+  [ok] 切到只读
+  [ok] 只读时下一次写入立刻被拒
+  [ok] 只读拒绝没有落盘（size=49781 期望=49781）
+  [ok] 接口读到最新位：4 live=True
+== 8. 重启服务：权限表按原 id/路径/位恢复
+  [ok] 重启后列表接口可用
+  [ok] a.txt 的 id=1 仍在权限表里
+  [ok] 恢复后的 bits=4（重启前为 4）
+  [ok] 路径不变
+  [ok] 磁盘位恢复为 4
+  [ok] 恢复后只读仍拒绝写
+  [ok] 恢复后可以改位
+  [ok] 恢复后改成可写，写入成功
+E2E_PERM_OK

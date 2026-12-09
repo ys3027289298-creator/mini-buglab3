@@ -1,0 +1,84 @@
+:root {
+  --bg: #0f1420;
+  --panel: #182033;
+  --panel-2: #1f2a44;
+  --line: #2c3a5c;
+  --text: #e8edf7;
+  --muted: #9aa7c7;
+  --accent: #5b8cff;
+  --accent-2: #38d39f;
+  --warn: #f5a524;
+  --danger: #f4556a;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: radial-gradient(1200px 600px at 80% -10%, #1b2745 0%, var(--bg) 55%);
+  color: var(--text);
+  font: 14px/1.55 -apple-system, "Segoe UI", "PingFang SC",
+        "Microsoft YaHei", sans-serif;
+  min-height: 100vh;
+}
+.wrap { max-width: 1200px; margin: 0 auto; padding: 28px 22px 60px; }
+header.top { display: flex; align-items: flex-end; justify-content: space-between;
+             gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+h1 { font-size: 22px; margin: 0 0 6px; letter-spacing: .5px; }
+.sub { color: var(--muted); font-size: 13px; }
+.pulse { display: inline-flex; align-items: center; gap: 7px;
+         color: var(--muted); font-size: 12.5px; font-family: var(--mono); }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent-2); }
+.dot.bad { background: var(--danger); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+         gap: 12px; margin-bottom: 18px; }
+.card { background: linear-gradient(180deg, var(--panel-2), var(--panel));
+        border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.card .k { color: var(--muted); font-size: 12.5px; }
+.card .v { font: 600 26px/1.2 var(--mono); margin-top: 6px; }
+.card .v.small { font-size: 18px; }
+.panel { background: var(--panel); border: 1px solid var(--line);
+         border-radius: 14px; overflow: hidden; margin-bottom: 18px; }
+.panel h2 { font-size: 15px; margin: 0; padding: 14px 18px;
+            border-bottom: 1px solid var(--line); font-weight: 600; }
+.muted { color: var(--muted); font-weight: 400; font-size: 12.5px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 18px;
+           align-items: center; }
+select, input, button {
+  background: var(--bg); color: var(--text); border: 1px solid var(--line);
+  border-radius: 8px; padding: 8px 10px; font-size: 13.5px; outline: none;
+}
+select:focus, input:focus { border-color: var(--accent); }
+button { cursor: pointer; background: var(--panel-2); }
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.danger { color: var(--danger); }
+.hint { color: var(--muted); font-size: 12.5px; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 500; font-size: 12.5px; white-space: nowrap; }
+td.mono { font-family: var(--mono); white-space: nowrap; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 999px;
+         font-size: 12px; font-family: var(--mono); border: 1px solid; }
+.badge.ok { color: var(--accent-2); border-color: rgba(56,211,159,.4);
+            background: rgba(56,211,159,.08); }
+.badge.ro { color: var(--warn); border-color: rgba(245,165,36,.4);
+            background: rgba(245,165,36,.08); }
+.badge.bad { color: var(--danger); border-color: rgba(244,85,106,.4);
+             background: rgba(244,85,106,.08); }
+.rwx { font-family: var(--mono); letter-spacing: 1px; }
+.row-actions { display: flex; gap: 6px; }
+.toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%);
+         background: var(--panel-2); border: 1px solid var(--line);
+         border-radius: 10px; padding: 10px 16px; font-size: 13px;
+         opacity: 0; transition: opacity .18s; pointer-events: none; max-width: 90vw; }
+.toast.show { opacity: 1; }
+.toast.ok { border-color: rgba(56,211,159,.5); }
+.toast.err { border-color: rgba(244,85,106,.5); }
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f5f7fb; --panel: #ffffff; --panel-2: #eef2f9; --line: #d3dceb;
+    --text: #1b2333; --muted: #60708e;
+  }
+  body { background: radial-gradient(1200px 600px at 80% -10%, #e8eefb 0%, var(--bg) 55%); }
+}

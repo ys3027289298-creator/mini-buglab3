@@ -1,0 +1,3 @@
+PERM_RANDOM done values=1000000 mismatches=0 real_writes=1000000 rejected=499880 accepted=500120
+PERM_RANDOM_DONE checks=3 failures=0
+PERMBITS_RESULT result=PASS checks=3
